@@ -295,6 +295,21 @@ The pre-commit hook checks that CLAUDE.md was updated when architecture-defining
 | /onboard | Survey the project and synthesize current state |
 | /sync-docs | Find and fix semantic drift in documentation |
 
+## Issue Tracking
+
+Use beads for all task tracking in this repo. This is a non-negotiable workflow rule.
+
+Before writing any code: ` + "`bd create --title=\"...\" --description=\"...\"`" + ` and ` + "`bd update <id> --claim`" + `.
+When the work is done: ` + "`bd close <id>`" + `.
+Before ending a session: run ` + "`bd list --status=in_progress`" + ` and close anything completed.
+
+Never use TodoWrite or markdown files as a substitute for beads issues. Beads persists across
+sessions; todos don't. The session close protocol is: close completed issues before saying "done".
+
+If you are dispatching background subagents: check that ` + "`.claude/settings.json`" + ` has ` + "`allowedTools`" + `
+configured. Background agents cannot receive interactive tool approval prompts — they will silently
+fail if tools aren't pre-approved. Run ` + "`./install-hooks.sh`" + ` to set this up.
+
 ## Known Gotchas
 
 See [docs/AI_GUIDELINES.md](docs/AI_GUIDELINES.md) for the full list of known gotchas and architecture notes.
@@ -431,11 +446,23 @@ echo "  Git root: $GIT_ROOT"
 # Ensure .claude directory exists
 mkdir -p "$CLAUDE_DIR"
 
-# Install SessionStart hook in .claude/settings.json
+# Install .claude/settings.json with pre-approved tools and SessionStart hook
 SETTINGS="$CLAUDE_DIR/settings.json"
 if [ ! -f "$SETTINGS" ]; then
     cat > "$SETTINGS" <<'SETTINGS_EOF'
 {
+  "allowedTools": [
+    "Read",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Glob",
+    "Grep",
+    "Bash",
+    "WebFetch",
+    "TodoWrite",
+    "TodoRead"
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -451,7 +478,10 @@ if [ ! -f "$SETTINGS" ]; then
   }
 }
 SETTINGS_EOF
-    echo "  ✓ Created .claude/settings.json with SessionStart hook"
+    echo "  ✓ Created .claude/settings.json (pre-approved tools + SessionStart hook)"
+    echo "    Pre-approved: Read, Write, Edit, Glob, Grep, Bash, WebFetch"
+    echo "    This allows background subagents to run without interactive prompts."
+    echo "    Review and tighten allowedTools for your team's security posture."
 else
     echo "  SKIPPED: .claude/settings.json already exists"
 fi

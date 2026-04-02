@@ -17,11 +17,23 @@ echo "  Git root: $GIT_ROOT"
 # Ensure .claude directory exists
 mkdir -p "$CLAUDE_DIR"
 
-# Install SessionStart hook in .claude/settings.json
+# Install .claude/settings.json with pre-approved tools and SessionStart hook
 SETTINGS="$CLAUDE_DIR/settings.json"
 if [ ! -f "$SETTINGS" ]; then
     cat > "$SETTINGS" <<'SETTINGS_EOF'
 {
+  "allowedTools": [
+    "Read",
+    "Write",
+    "Edit",
+    "MultiEdit",
+    "Glob",
+    "Grep",
+    "Bash",
+    "WebFetch",
+    "TodoWrite",
+    "TodoRead"
+  ],
   "hooks": {
     "SessionStart": [
       {
@@ -37,7 +49,10 @@ if [ ! -f "$SETTINGS" ]; then
   }
 }
 SETTINGS_EOF
-    echo "  ✓ Created .claude/settings.json with SessionStart hook"
+    echo "  ✓ Created .claude/settings.json (pre-approved tools + SessionStart hook)"
+    echo "    Pre-approved: Read, Write, Edit, Glob, Grep, Bash, WebFetch"
+    echo "    This allows background subagents to run without interactive prompts."
+    echo "    Review and tighten allowedTools for your team's security posture."
 else
     echo "  SKIPPED: .claude/settings.json already exists"
 fi
