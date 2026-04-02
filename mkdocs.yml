@@ -1,0 +1,88 @@
+site_name: Pryon Agentic Coding
+site_description: Bootstrap any repo for agentic coding. Community knowledge base for Pryon engineers.
+site_url: https://pryon.github.io/agentic-coding
+repo_url: https://github.com/pryon/agentic-coding
+repo_name: pryon/agentic-coding
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - search.suggest
+    - search.highlight
+    - navigation.sections
+    - navigation.expand
+    - navigation.tabs
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - search
+  - tags:
+      tags_file: docs/tags.md
+      tags_allowed:
+        - General
+        - TypeScript
+        - Python
+        - Go
+        - Terraform
+        - ML
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: date
+
+nav:
+  - Home: index.md
+  - Philosophy: philosophy.md
+  - Getting Started: getting-started.md
+  - Documentation Matters: why-documentation-matters.md
+  - FAQ: faq.md
+  - CLI Reference: cli-reference.md
+  - Browse by Tag: tags.md
+  - Guides:
+    - First Contact Session: first-contact-session.md
+    - For Engineering Managers: for-engineering-managers.md
+    - Demo Day Guide: demo-day-guide.md
+    - Cursor Migration: cursor-migration.md
+    - Graduation Criteria: graduation-criteria.md
+  - Anti-Patterns: anti-patterns.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - def_list
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/pryon/agentic-coding
+      name: pryon/agentic-coding on GitHub

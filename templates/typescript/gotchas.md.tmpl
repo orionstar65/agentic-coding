@@ -1,0 +1,23 @@
+## TypeScript Gotchas
+
+### ESM imports: always use .js extensions, never use require()
+
+**Context:** Writing any test file or importing between TypeScript modules.
+
+**What went wrong:** Claude generated CommonJS require() syntax in an ESM project, or omitted .js extensions on relative imports.
+
+**Root cause:** Claude defaulted to CommonJS patterns without explicit ESM instruction.
+
+**Rule:** Always use import/export syntax. Always include .js extensions on relative imports (`./module.js` not `./module`). Never use require() or module.exports.
+
+---
+
+### Mock typing: use proper generics, not type assertions
+
+**Context:** Writing test mocks for typed interfaces.
+
+**What went wrong:** Claude cast mocks with `as unknown as Type`, bypassing type safety and hiding interface mismatches.
+
+**Root cause:** Claude's default mock pattern prioritizes speed over type accuracy.
+
+**Rule:** Use `jest.Mocked<Type>` or `vi.mocked()` for mock typing. If a mock doesn't satisfy the interface, fix the mock — don't cast around it.

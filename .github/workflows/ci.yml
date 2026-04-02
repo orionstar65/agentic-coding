@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-frontmatter:
+    name: Validate frontmatter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyyaml
+      - name: Validate community content frontmatter
+        run: python scripts/validate-frontmatter.py community/**/*.md
+
+  lint-markdown:
+    name: Lint markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v16
+        with:
+          globs: '**/*.md'
+          config: .markdownlint.json
+
+  check-links:
+    name: Check internal links
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for broken internal links
+        run: bash scripts/check-links.sh --local-only
+
+  validate-schema:
+    name: Validate JSON schemas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate schemas are valid JSON
+        run: |
+          python -c "import json; json.load(open('schemas/content-schema.json'))"
+          python -c "import json; json.load(open('schemas/.agentic-coding-manifest.json'))"
+
+  build-cli:
+    name: Build and test Go CLI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache-dependency-path: cli/go.sum
+      - name: Build
+        working-directory: cli
+        run: go build ./...
+      - name: Test
+        working-directory: cli
+        run: go test ./...
+      - name: Vet
+        working-directory: cli
+        run: go vet ./...

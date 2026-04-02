@@ -1,0 +1,59 @@
+name: New Stack Request
+description: Request CLI support for a new tech stack
+title: "[Stack Request] "
+labels: ["new-stack"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Request that `agentic-coding init` add detection and template support for a new stack.
+
+  - type: input
+    id: stack_name
+    attributes:
+      label: Stack name
+      description: What should the stack be called? (e.g. "rust", "java-spring", "dotnet")
+      placeholder: "e.g. rust"
+    validations:
+      required: true
+
+  - type: textarea
+    id: examples
+    attributes:
+      label: Pryon repos using this stack
+      description: List repos at Pryon that use this stack. Helps us validate detection signals and template needs.
+      placeholder: |
+        - repo-A (team: platform)
+        - repo-B (team: data)
+    validations:
+      required: true
+
+  - type: textarea
+    id: signals
+    attributes:
+      label: Detection signals
+      description: |
+        What files or patterns uniquely identify this stack?
+        Include confidence weights if you know them (e.g. "Cargo.toml = 1.0 certainty").
+      placeholder: |
+        - Cargo.toml (definitive — always Rust)
+        - Cargo.lock (0.9 — likely Rust)
+        - src/main.rs (0.8 — strong signal)
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Why does this stack need dedicated templates?
+      description: |
+        What stack-specific CLAUDE.md rules or AI_GUIDELINES gotchas would the template include?
+        Generic templates work for any project; stack templates add value by knowing the idioms.
+      placeholder: |
+        Rust has unique conventions around ownership, lifetimes, and error handling that Claude
+        frequently gets wrong without explicit guidance. Common gotchas:
+        - Using .unwrap() in production code
+        - Incorrectly using async in non-async contexts
+        - Missing lifetime annotations in struct definitions
+    validations:
+      required: true

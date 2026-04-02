@@ -1,0 +1,64 @@
+project_name: agentic-coding
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - main: .
+    binary: agentic-coding
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w -X main.version={{.Version}}
+    env:
+      - CGO_ENABLED=0
+
+archives:
+  - format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - ../LICENSE
+      - ../README.md
+
+checksum:
+  name_template: 'checksums.txt'
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - Merge pull request
+      - Merge branch
+
+release:
+  github:
+    owner: pryon
+    name: agentic-coding
+
+brews:
+  - repository:
+      owner: pryon
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    homepage: https://github.com/pryon/agentic-coding
+    description: "Bootstrap any repo for agentic coding with one command"
+    license: Apache-2.0
+    commit_author:
+      name: goreleaserbot
+      email: bot@goreleaser.com
+    test: |
+      system "#{bin}/agentic-coding --version"
+    install: |
+      bin.install "agentic-coding"

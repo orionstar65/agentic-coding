@@ -1,0 +1,60 @@
+---
+tags: []
+---
+
+# Pryon Agentic Coding
+
+Make any repository AI-ready with one command. Share what you learn.
+
+## Quick start
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/pryon/agentic-coding/main/install.sh | bash
+cd your-repo
+agentic-coding init
+```
+
+This creates `CLAUDE.md`, `AI_GUIDELINES.md`, and the slash commands that make agentic coding compound over time.
+
+## What this is
+
+Two things in one repository:
+
+**Bootstrap CLI** — `agentic-coding init` detects your tech stack and scaffolds the files that make every Claude Code session start oriented. CLAUDE.md as project directives. AI_GUIDELINES.md as your growing gotcha list. `/onboard` and `/sync-docs` as the commands that use your documentation.
+
+**Community knowledge base** — Tips, gotchas, guides, and setups from engineers at Pryon who use agentic coding in real work. Low friction to contribute (five minutes for a tip), structured enough to find things.
+
+## Start here
+
+- [Philosophy](philosophy.md) — Why this is a paradigm shift, not a productivity tool
+- [Getting Started](getting-started.md) — Choose your path based on where you're coming from
+- [CLI Reference](cli-reference.md) — `agentic-coding init` usage and flags
+- [FAQ](faq.md) — Honest answers to common objections
+
+## Community content
+
+Browse what other engineers have learned:
+
+- [**Tips**](../community/tips/) — Quick, actionable advice on using Claude Code effectively
+- [**Gotchas**](../community/gotchas/) — Real mistakes, documented so they don't recur
+- [**Guides**](../community/guides/) — Step-by-step walkthroughs for specific workflows
+- [**Setups**](../community/setups/) — How engineers have configured their personal workflows
+- [**Resources**](../community/resources/) — Curated links, research, and plugin recommendations
+
+Browse by tag: [Tags](tags.md)
+
+## Contributing
+
+The five-minute path: fork, add a file to `community/tips/{stack}/` with frontmatter, open a PR. CI validates the format. Tips auto-merge on pass.
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full guide.
+
+## The plugin marketplace
+
+This repo is the low-friction on-ramp. For structured plugins, shared CLAUDE.md conventions, and validated tools, see **pryon/claude-shared**.
+
+Ready for plugins? Run:
+```bash
+claude marketplace add github:pryon/claude-shared
+claude plugins install pryon-baseline
+```

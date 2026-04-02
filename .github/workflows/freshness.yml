@@ -1,0 +1,85 @@
+name: Check Stale Content
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'  # Monday 9am UTC
+
+  workflow_dispatch:  # allow manual trigger
+
+jobs:
+  check-freshness:
+    name: Flag community content older than 90 days
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - run: pip install pyyaml
+
+      - name: Find stale content
+        id: stale
+        run: |
+          python - <<'EOF'
+          import yaml, os, glob, sys
+          from datetime import datetime, timedelta
+
+          stale = []
+          cutoff = datetime.now() - timedelta(days=90)
+
+          for path in glob.glob('community/**/*.md', recursive=True):
+              try:
+                  with open(path) as f:
+                      content = f.read()
+              except OSError:
+                  continue
+
+              parts = content.split('---', 2)
+              if len(parts) < 3:
+                  continue
+
+              try:
+                  fm = yaml.safe_load(parts[1])
+              except yaml.YAMLError:
+                  continue
+
+              if not fm or 'last_verified' not in fm:
+                  continue
+
+              try:
+                  lv = datetime.fromisoformat(str(fm['last_verified']))
+                  if lv < cutoff:
+                      stale.append(f"- {path} (last verified: {fm['last_verified']})")
+              except ValueError:
+                  continue
+
+          if stale:
+              with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
+                  f.write('stale_found=true\n')
+                  stale_list = '\n'.join(stale)
+                  f.write(f'stale_list<<EOF\n{stale_list}\nEOF\n')
+              print(f"Found {len(stale)} stale item(s):")
+              print('\n'.join(stale))
+          else:
+              with open(os.environ.get('GITHUB_OUTPUT', '/dev/null'), 'a') as f:
+                  f.write('stale_found=false\n')
+              print("No stale content found.")
+          EOF
+
+      - name: Create issue for stale content
+        if: steps.stale.outputs.stale_found == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const staleList = `${{ steps.stale.outputs.stale_list }}`;
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `Weekly: Community content needs freshness review (${new Date().toISOString().split('T')[0]})`,
+              body: `The following community files have not been verified in 90+ days and may need updating:\n\n${staleList}\n\nTo resolve: verify the content is still accurate, update \`last_verified\` in the frontmatter, and close this issue.`,
+              labels: ['content-freshness']
+            });

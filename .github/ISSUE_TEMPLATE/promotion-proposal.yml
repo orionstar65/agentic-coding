@@ -1,0 +1,65 @@
+name: Promotion Proposal
+description: Propose graduating community content to the pryon/claude-shared plugin marketplace
+title: "[Promotion] "
+labels: ["promotion-proposal"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to champion community content for graduation to `pryon/claude-shared`.
+        Read [graduation criteria](../../docs/graduation-criteria.md) before filing.
+
+  - type: input
+    id: content_link
+    attributes:
+      label: Content to promote
+      description: Link to the community/ file you are championing
+      placeholder: "e.g. community/tips/typescript/esm-jest-gotchas.md"
+    validations:
+      required: true
+
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence of value
+      description: |
+        At minimum: 3+ repos where this has been used, 2+ people who confirmed it helped them.
+        Link to PRs, issues, or Slack threads where possible.
+      placeholder: |
+        - Used in: repo-A, repo-B, repo-C
+        - Confirmed by: @alice, @bob
+        - Slack thread: #agentic-coding/...
+    validations:
+      required: true
+
+  - type: input
+    id: champion
+    attributes:
+      label: Champion GitHub username
+      description: |
+        You must be willing to maintain this content in claude-shared and provide a 30-day
+        warranty (respond to issues within 48 hours for 30 days post-graduation).
+      placeholder: "@username"
+    validations:
+      required: true
+
+  - type: textarea
+    id: test_plan
+    attributes:
+      label: Test plan
+      description: How will we verify this works as a plugin in claude-shared?
+      placeholder: |
+        1. Install via marketplace add
+        2. Run /command-name in a TypeScript repo
+        3. Verify output matches expected format
+        4. Test on at least 2 different projects
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Additional notes
+      description: Any scope changes needed for graduation? Dependencies? Known limitations?
+    validations:
+      required: false

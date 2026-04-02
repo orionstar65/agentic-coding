@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a bug in the CLI, templates, or documentation
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear description of the bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `agentic-coding init` in a TypeScript repo
+        2. Observe the CLAUDE.md output
+        3. Notice that...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+
+  - type: input
+    id: cli_version
+    attributes:
+      label: CLI version
+      placeholder: "agentic-coding --version output"
+    validations:
+      required: false
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: OS
+      options:
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux (x86_64)
+        - Linux (arm64)
+        - Windows
+    validations:
+      required: false
+
+  - type: input
+    id: stack
+    attributes:
+      label: Detected stack(s)
+      placeholder: "e.g. typescript, python"
+    validations:
+      required: false
