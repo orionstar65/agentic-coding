@@ -17,7 +17,7 @@ jobs:
           python-version: '3.11'
       - run: pip install pyyaml
       - name: Validate community content frontmatter
-        run: python scripts/validate-frontmatter.py community/**/*.md
+        run: python scripts/validate-frontmatter.py 'community/**/*.md'
 
   validate-content:
     name: Validate content structure
@@ -29,7 +29,7 @@ jobs:
           python-version: '3.11'
       - run: pip install pyyaml
       - name: Validate content structure (required sections, code blocks)
-        run: python scripts/validate-content.py community/**/*.md
+        run: python scripts/validate-content.py 'community/**/*.md'
 
   lint-markdown:
     name: Lint markdown

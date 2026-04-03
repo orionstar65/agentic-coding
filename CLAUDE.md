@@ -39,7 +39,15 @@ When using Compound Engineering commands (`/ce:brainstorm`, `/ce:plan`, `/ce:wor
 
 MkDocs Material with `docs_dir: .` (whole repo is docs source; nav is explicit in `mkdocs.yml`). Community contributions require frontmatter: `title`, `author`, `date`, `content_type`, `maturity`, `tags`. Use the template at `community/*/` subdirectories for the correct format.
 
-The CI validation script (`scripts/validate-frontmatter.py`) runs on every PR and will fail if frontmatter is missing or `maturity` is not one of: `draft`, `reviewed`, `proven`, `graduated`, `archived`.
+The CI validation script (`scripts/validate-frontmatter.py`) runs on every PR and will fail if frontmatter is missing or any field uses a value outside the allowed vocabulary:
+
+| Field | Allowed values |
+|---|---|
+| `content_type` | `tip`, `gotcha`, `guide`, `setup`, `resource` |
+| `maturity` | `draft`, `reviewed`, `proven`, `graduated`, `archived` |
+| `tags` | `General`, `TypeScript`, `Python`, `Go`, `Terraform`, `ML` |
+
+New submissions must use `maturity: draft`. Advancing maturity requires a reviewer to update the file.
 
 ## Voice and editorial standard
 
