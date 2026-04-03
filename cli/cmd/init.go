@@ -264,6 +264,15 @@ func stackOperations(s detector.Stack) []renderer.FileOperation {
 		})
 	}
 
+	preCommit := "templates/" + stack + "/pre-commit-check.sh.tmpl"
+	if content, err := fs.ReadFile(embeddedTemplates, preCommit); err == nil {
+		ops = append(ops, renderer.FileOperation{
+			Type:    renderer.OpCreate,
+			Path:    "pre-commit-check.sh",
+			Content: string(content),
+		})
+	}
+
 	return ops
 }
 

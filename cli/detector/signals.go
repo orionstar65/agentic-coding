@@ -108,7 +108,7 @@ var stackSignals = map[Stack][]Signal{
 					}
 				}
 				if count >= 2 {
-					return 0.9
+					return 0.8
 				}
 				if count == 1 {
 					return 0.7
