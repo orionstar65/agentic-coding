@@ -228,7 +228,7 @@ func baseOperations() []renderer.FileOperation {
 		{
 			Type:    renderer.OpInject,
 			Path:    ".gitignore",
-			Content: loadTemplate("base/gitignore.tmpl"),
+			Content: loadTemplate("base/gitignore-append.tmpl"),
 			SkipIf:  ".claude/.initialized",
 		},
 	}
@@ -236,7 +236,49 @@ func baseOperations() []renderer.FileOperation {
 
 // stackOperations returns operations specific to a detected stack.
 func stackOperations(s detector.Stack) []renderer.FileOperation {
-	return nil // stack partials are injected into base templates via template rendering
+	stack := string(s)
+	var ops []renderer.FileOperation
+
+	claudePartial := "templates/" + stack + "/CLAUDE.md.partial.tmpl"
+	if content, err := fs.ReadFile(embeddedTemplates, claudePartial); err == nil {
+		ops = append(ops, renderer.FileOperation{
+			Type:    renderer.OpInject,
+			Path:    "CLAUDE.md",
+			Content: "\n" + string(content),
+			SkipIf:  "## " + capitalize(stack) + " Rules",
+		})
+	}
+
+	guidelinesPartial := "templates/" + stack + "/AI_GUIDELINES.md.partial.tmpl"
+	if content, err := fs.ReadFile(embeddedTemplates, guidelinesPartial); err == nil {
+		ops = append(ops, renderer.FileOperation{
+			Type:    renderer.OpInject,
+			Path:    "docs/AI_GUIDELINES.md",
+			Content: "\n" + string(content),
+			SkipIf:  "## " + capitalize(stack) + " Gotchas",
+		})
+	}
+
+	return ops
+}
+
+func capitalize(s string) string {
+	if s == "" {
+		return s
+	}
+	// Handle known stacks with non-trivial capitalization
+	switch s {
+	case "typescript":
+		return "TypeScript"
+	case "python":
+		return "Python"
+	case "go":
+		return "Go"
+	case "terraform":
+		return "Terraform"
+	default:
+		return strings.ToUpper(s[:1]) + s[1:]
+	}
 }
 
 func writeManifest(dir string, stacks []string, results []renderer.OperationResult) error {
@@ -274,9 +316,8 @@ func printNextSteps() {
 
 func promptStarterPack() {
 	fmt.Println()
-	fmt.Println("Install the Pryon agentic coding starter pack? (requires pryon/claude-shared) [y/N]")
+	fmt.Println("To install the Pryon agentic coding starter pack (requires pryon/claude-shared):")
 	fmt.Println()
-	fmt.Println("If yes, run:")
 	fmt.Println("  claude marketplace add github:pryon/claude-shared")
 	fmt.Println("  claude plugins install pryon-baseline")
 }
