@@ -56,6 +56,7 @@ func runInit(cmd *cobra.Command, args []string) error {
 		claudeMDPath := filepath.Join(cwd, "CLAUDE.md")
 		if _, err := os.Stat(claudeMDPath); err == nil && !flagForce {
 			fmt.Println("CLAUDE.md already exists. Use --force to overwrite, or run 'agentic-coding upgrade'.")
+			return nil
 		}
 	}
 
@@ -115,6 +116,16 @@ func runInit(cmd *cobra.Command, args []string) error {
 
 	results := r.ExecuteAll(ops2)
 	r.PrintSummary(results)
+
+	var errCount int
+	for _, res := range results {
+		if res.Error != nil {
+			errCount++
+		}
+	}
+	if errCount > 0 {
+		return fmt.Errorf("%d file operation(s) failed — check permissions and retry", errCount)
+	}
 
 	// Write manifest (skip on dry run).
 	if !flagDryRun {
