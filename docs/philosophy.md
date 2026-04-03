@@ -32,6 +32,11 @@ Effective agentic coding practice organizes into three layers, each amplifying t
 
 **Activate**: The high-leverage commands that put captured knowledge to work. `/onboard` reads CLAUDE.md, the gotcha list, the directory structure, and the package manifest — then synthesizes a current picture of what this project is and what matters. `/sync-docs` reads documentation and source code looking for semantic drift — method references that don't match, forward-looking language that's now past, architectural descriptions that describe a prior state. These commands don't generate documentation; they use documentation you've already written.
 
+`agentic-coding init` installs all three layers in one command: it creates CLAUDE.md and
+AI_GUIDELINES.md (Capture), installs pre-commit hooks and the SessionStart briefing (Enforce),
+and adds the /onboard and /sync-docs slash commands (Activate). The three layers are not
+abstract — they are the files in your repository.
+
 The compounding effect is real and measurable. Week one, you run `agentic-coding init`, get a starter CLAUDE.md, and start writing. Week four, Claude has learned your codebase's constraints. Month three, a new engineer running `/onboard` gets a synthesized orientation that captures things you know implicitly but never had time to explain. The CLAUDE.md you curate becomes institutional memory that serves both humans and agents.
 
 ---

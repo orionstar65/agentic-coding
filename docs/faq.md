@@ -77,6 +77,29 @@ For team-level measurement, cycle time (time from commit to deploy) and change f
 
 ---
 
+## "What does this cost?"
+
+Claude Code is available through an Anthropic Max subscription (~$100/month) or the Claude Code
+Enterprise plan (organization-level, already procured at Pryon). API usage beyond the subscription
+limit is billed per token. For most engineers running sessions of 2-4 hours per day, the Max
+subscription covers usage. See Anthropic's pricing page for current rates.
+
+If you're concerned about API costs, start with the Max subscription. The productivity gains from
+even one complex debugging session typically justify the monthly cost.
+
+---
+
+## "Is this approved by security? Do I need to worry about data leaving Pryon?"
+
+Yes, Claude Code Enterprise is approved and already procured at Pryon. The security posture
+document covers data classification boundaries, MCP server allowlists, and hook protections.
+Key point: do not paste customer PII, production database connection strings, active credentials,
+or classified information into Claude sessions. Code, documentation, and architectural context
+are generally safe. When in doubt, refer to the data classification boundaries in the security
+posture documentation.
+
+---
+
 ## "What if Claude makes a mistake in production?"
 
 The same thing that happens when you make a mistake in production: incident response, root cause analysis, fix, and documentation to prevent recurrence.

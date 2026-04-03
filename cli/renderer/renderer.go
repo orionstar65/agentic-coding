@@ -76,7 +76,7 @@ func (r *Renderer) ExecuteOperation(op FileOperation) OperationResult {
 
 	if r.DryRun {
 		result.Action = "dry-run"
-		r.logf("  [dry-run] would %s: %s\n", op.Type, op.Path)
+		fmt.Fprintf(r.Out, "  [dry-run] would %s: %s\n", op.Type, op.Path)
 		return result
 	}
 
@@ -108,7 +108,7 @@ func (r *Renderer) executeCreate(op FileOperation, absPath string) OperationResu
 
 	if exists && !r.Force {
 		result.Action = "skipped"
-		r.logf("  SKIPPED (exists): %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  SKIPPED (exists): %s\n", op.Path)
 		return result
 	}
 
@@ -119,10 +119,10 @@ func (r *Renderer) executeCreate(op FileOperation, absPath string) OperationResu
 
 	if exists {
 		result.Action = "updated"
-		r.logf("  ✓ %s (overwritten)\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s (overwritten)\n", op.Path)
 	} else {
 		result.Action = "created"
-		r.logf("  ✓ %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s\n", op.Path)
 	}
 	return result
 }
@@ -138,7 +138,7 @@ func (r *Renderer) executeInject(op FileOperation, absPath string) OperationResu
 
 	if op.SkipIf != "" && strings.Contains(string(existing), op.SkipIf) {
 		result.Action = "skipped"
-		r.logf("  SKIPPED (already present): %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  SKIPPED (already present): %s\n", op.Path)
 		return result
 	}
 
@@ -154,7 +154,7 @@ func (r *Renderer) executeInject(op FileOperation, absPath string) OperationResu
 	}
 
 	result.Action = "injected"
-	r.logf("  ↳ %s — injected\n", op.Path)
+	fmt.Fprintf(r.Out, "  ↳ %s — injected\n", op.Path)
 	return result
 }
 
@@ -176,7 +176,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 			return result
 		}
 		result.Action = "created"
-		r.logf("  ✓ %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s\n", op.Path)
 		return result
 	}
 
@@ -196,7 +196,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 			return result
 		}
 		result.Action = "appended"
-		r.logf("  ↳ %s — appended managed block\n", op.Path)
+		fmt.Fprintf(r.Out, "  ↳ %s — appended managed block\n", op.Path)
 		return result
 	}
 
@@ -211,7 +211,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 	}
 
 	result.Action = "updated"
-	r.logf("  ↳ %s — updated managed block\n", op.Path)
+	fmt.Fprintf(r.Out, "  ↳ %s — updated managed block\n", op.Path)
 	return result
 }
 
@@ -249,7 +249,7 @@ func (r *Renderer) PrintSummary(results []OperationResult) {
 }
 
 func (r *Renderer) logf(format string, args ...any) {
-	if r.Verbose || true { // always show operation results
+	if r.Verbose {
 		fmt.Fprintf(r.Out, format, args...)
 	}
 }

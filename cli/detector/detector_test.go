@@ -72,7 +72,8 @@ func TestDetectJSNotTSWithPackageJSONNoTypescriptDep(t *testing.T) {
 
 func TestDetectPython(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]\nname = "myproject"`)
+	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]
+name = "myproject"`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -91,7 +92,9 @@ func TestDetectPython(t *testing.T) {
 
 func TestDetectGo(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/myapp\n\ngo 1.21`)
+	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/myapp
+
+go 1.21`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -110,7 +113,9 @@ func TestDetectGo(t *testing.T) {
 
 func TestDetectTerraform(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "main.tf"), `terraform {\n  required_version = ">= 1.0"\n}`)
+	mustWriteFile(t, filepath.Join(dir, "main.tf"), `terraform {
+  required_version = ">= 1.0"
+}`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -127,7 +132,8 @@ func TestDetectTerraform(t *testing.T) {
 func TestDetectPolyglotRepo(t *testing.T) {
 	dir := t.TempDir()
 	mustWriteFile(t, filepath.Join(dir, "tsconfig.json"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0\nrequests==2.31.0`)
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0
+requests==2.31.0`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -163,7 +169,9 @@ func TestDetectEmptyDirectory(t *testing.T) {
 func TestDetectResultsSortedByConfidence(t *testing.T) {
 	dir := t.TempDir()
 	// Go has strong signals; requirements.txt alone is weaker for Python
-	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/app\n\ngo 1.21`)
+	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/app
+
+go 1.21`)
 	mustWriteFile(t, filepath.Join(dir, "go.sum"), ``)
 	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `requests==2.31.0`)
 
