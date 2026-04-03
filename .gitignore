@@ -1,6 +1,7 @@
 .beads/
 .claude/
 .idea/
+todos/
 
 # Beads / Dolt files (added by bd init)
 .dolt/

@@ -51,12 +51,11 @@ use_directory_urls: false
 
 # Exclude AI artifacts and dev-only directories from the published site.
 # These paths are relative to docs_dir (the repo root).
-# dev-docs/ and todos/ are committed but must never be published.
+# dev-docs/ is committed but must never be published.
 # docs/brainstorms/ and docs/plans/ are listed as a safety net — they must not
 # exist, but if accidentally recreated, MkDocs will not publish them.
 exclude_docs: |
   dev-docs/
-  todos/
   docs/brainstorms/
   docs/plans/
 

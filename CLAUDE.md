@@ -10,7 +10,6 @@ This repo ships a Go CLI (`agentic-coding init` / `agentic-coding upgrade`) and 
 - `docs/` — MkDocs source files for the published documentation site
 - `community/` — Community-contributed tips, gotchas, guides, setups, and resources
 - `dev-docs/` — AI/development planning artifacts (brainstorms, plans) — committed, not published
-- `todos/` — Compound Engineering review todo files — committed, not published
 - `scripts/` — CI utility scripts
 
 ## Go CLI
