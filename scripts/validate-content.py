@@ -7,7 +7,7 @@ Fails CI on files that are structurally empty or clearly incomplete.
 Rules by content_type:
   gotcha  — body must contain a "Rule" marker (section or bold text)
              and if it uses ## section headings, "## What went wrong"
-             must have at least 25 words of content
+             must have at least 15 words of content
   tip     — body must contain at least one fenced code block
   guide   — body must contain at least two ## section headings
 
@@ -60,6 +60,26 @@ def _strip_html_comments(text: str) -> str:
     return re.sub(r"<!--.*?-->", "", text, flags=re.DOTALL)
 
 
+def _extract_section(body: str, heading: str) -> str | None:
+    """Extract content of a ## section by line scanning.
+
+    Returns the section body text if the heading is found, None otherwise.
+    Linear time; no backtracking risk.
+    """
+    lines = body.splitlines()
+    in_section = False
+    result = []
+    for line in lines:
+        if re.match(rf"^##\s+{re.escape(heading)}\s*$", line, re.IGNORECASE):
+            in_section = True
+            continue
+        if in_section:
+            if re.match(r"^##", line):
+                break
+            result.append(line)
+    return "\n".join(result) if in_section else None
+
+
 def validate_gotcha(body: str) -> list[str]:
     """Validate gotcha body structure."""
     errors = []
@@ -77,14 +97,9 @@ def validate_gotcha(body: str) -> list[str]:
     # 2. If the file uses the ## What went wrong section heading, that section must have
     #    at least MIN_WHAT_WENT_WRONG_WORDS words of actual content (excluding comments).
     #    Files using the older inline-bold format (**What went wrong:**) are not checked here.
-    heading_match = re.search(
-        r"^##\s+what went wrong\s*\n(.*?)(?=\n##|\Z)",
-        clean,
-        re.IGNORECASE | re.MULTILINE | re.DOTALL,
-    )
-    if heading_match:
-        section_text = heading_match.group(1).strip()
-        word_count = len(section_text.split())
+    section_text = _extract_section(clean, "what went wrong")
+    if section_text is not None:
+        word_count = len(section_text.strip().split())
         if word_count < MIN_WHAT_WENT_WRONG_WORDS:
             errors.append(
                 f"'## What went wrong' section has {word_count} words (minimum {MIN_WHAT_WENT_WRONG_WORDS}). "
@@ -131,14 +146,8 @@ VALIDATORS = {
 
 def validate_file(path: str) -> tuple[bool, list[str]]:
     """Validate a single file. Returns (passed, errors)."""
-    # Skip templates and meta files (same pattern as validate-frontmatter.py)
-    if os.path.basename(path) == "_template.md":
-        return True, []
-    if path.endswith(".meta.yml"):
-        return True, []
-
     try:
-        content = Path(path).read_text(encoding="utf-8")
+        content = Path(path).read_text(encoding="utf-8-sig")
     except OSError as e:
         return False, [f"Cannot read file: {e}"]
 
@@ -178,10 +187,10 @@ def main(paths: list[str]) -> int:
         if os.path.basename(path).startswith("."):
             continue
 
-        passed, errors = validate_file(path)
-        if not errors and os.path.basename(path) == "_template.md":
+        if os.path.basename(path) == "_template.md":
             continue  # silently skip templates
 
+        passed, errors = validate_file(path)
         checked += 1
         if passed:
             print(f"  PASS: {path}")

@@ -50,10 +50,4 @@ Root cause — the mechanism, not just the symptom.
             an http.Client with an explicit Timeout: 30s for external APIs,
             5s for internal services." -->
 
-**Context:** When doing X.
-
-**What went wrong:** [brief]
-
-**Root cause:** [brief]
-
-**Rule:** [Imperative. Specific. Named files, patterns, commands where applicable.]
+Never [do X] in [context Y]. [Specific consequence Z, e.g., "This causes silent timeout in production."]

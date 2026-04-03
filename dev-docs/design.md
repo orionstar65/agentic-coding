@@ -47,24 +47,11 @@ Do not shortcut this by adding unvetted content to `pryon/claude-shared`. The gr
 
 ## Voice and editorial standard
 
-The target voice: a respected senior engineer writing a design review, not a press release or onboarding slide deck.
+The rules and examples are in `CLAUDE.md` (Voice and editorial standard section). Agents must follow those rules.
 
-**What this means in practice:**
+**Why this voice:** The research foundation (METR, Bain, Anthropic internal) contains both favorable and unflattering findings about AI-assisted development. A voice that cherry-picks only the favorable findings would undermine the repo's credibility and misrepresent the evidence base. Intellectual honesty is the policy, not just the preference.
 
-- Cite the evidence including the unflattering parts. The METR study (AI tools can slow experienced developers on unfamiliar tasks by ~19%) belongs in the docs alongside the Bain findings (10–15% org-wide gains). Intellectual honesty builds trust; cherry-picking evidence destroys it.
-- Make concrete claims, not vague ones. "This improves productivity" is not a claim. "The correction loop means each session starts with fewer re-explanations of known constraints — the compounding effect is measurable over months" is.
-- Don't editorialize what engineers should feel. "You'll find this paradigm shift liberating" is presumptuous. "Most engineers report fewer context-switching interruptions after the first month" is a claim that can be evaluated.
-
-**Anti-patterns to catch in review:**
-
-| Vague/hyped | Direct/honest |
-|---|---|
-| "Supercharge your development" | "Reduce re-explanation overhead across sessions" |
-| "Unlock the full potential of AI" | "Get consistent output by documenting constraints Claude can't infer from code" |
-| "This powerful paradigm shift" | "This approach — when the correction loop runs consistently — compounds over months" |
-| "Seamlessly integrate AI into your workflow" | "The setup takes 20 minutes; the behavioral shift takes 2–4 weeks" |
-
-The philosophy doc (`docs/philosophy.md`) is the best reference for the right voice in practice.
+For a worked example of the right voice applied to a real gotcha, see `community/gotchas/general/stale-documentation-compounds.md`.
 
 ---
 
@@ -120,6 +107,20 @@ func TestOpCreate_Idempotent(t *testing.T) {
 }
 ```
 
+### `.agentic-coding.json` manifest schema
+
+Written to the project root by `agentic-coding init`. Authoritative schema:
+
+| Field | Type | Description |
+|---|---|---|
+| `version` | string | Manifest schema version (e.g., `"1"`) |
+| `initialized` | string | ISO 8601 timestamp of first `init` run |
+| `stacks` | string[] | Detected stack names (e.g., `["go", "typescript"]`) |
+| `files_created` | string[] | Paths of files created or managed by the CLI |
+| `cli_version` | string | Version of `agentic-coding` that wrote this manifest |
+
+Source: `.claude/report-bootstrap-contributions.md` + `.claude/master-prompt-agentic-coding.md`. Do not extend the manifest schema without updating `schemas/.agentic-coding-manifest.json`.
+
 ---
 
 ## Community content quality bar
@@ -161,3 +162,20 @@ This repo was built from several research sessions. The reports are not committe
 - **`security-posture.md`** — threat model, hook patterns, MCP allowlist. Source for: hook templates, security tips.
 - **`completeness-manifest.md`** — exhaustive AC-* checklist used during build. The original acceptance criteria for every file in this repo.
 - **`connectors-reference-files/`** — the Connectors monorepo's AGENTIC_CODING.md, CLAUDE.md, install-hooks.js, first-run.sh, pre-commit-check.sh. Inspiration for the patterns this CLI generalizes. Do not port Connectors-specific content (SharePoint, UCP, GrantType) — only the architectural patterns.
+
+---
+
+## Knowledge not yet extracted
+
+The following knowledge areas exist in `.claude/` but have not yet been committed as community content. They are listed here so future contributors can find the source material and create the appropriate docs/guides.
+
+| Knowledge area | Source | Suggested destination |
+|---|---|---|
+| Weekly calibration ritual (20-min team review: 2 examples, 1 rule of thumb, document in team CLAUDE.md) | `.claude/report-paradigm-onboarding.md` | New `community/guides/` or `docs/for-engineering-managers.md` |
+| BSWEN constraint model (shift from technical constraints to cognitive: "can I describe clearly? validate? manage direction?") | `.claude/report-paradigm-onboarding.md` | `docs/philosophy.md` or `docs/getting-started.md` |
+| Five Levels maturity framework (Level 1 Tool user → Level 5 Paradigm multiplier, behavioral markers at each) | `.claude/report-metrics.md` | New `community/guides/` or `docs/getting-started.md` |
+| Security incident response playbook (Immediate <1h, Short-term <24h, Post-incident <1w phases) | `.claire/security-posture.md` | New `community/tips/general/` or security guide |
+| Three-tier architecture rationale (behavioral economics evidence for enforced vs. recommended vs. curated) | `.claude/report-starter-pack.md` | `dev-docs/design.md` (expand starter pack section) or community resource |
+| Plugin vetting process (SHA pinning, quarterly re-review, vetting record YAML format) | `.claude/security-posture.md` | `claude-shared` CONTRIBUTING.md; existence note here or in `docs/security-posture.md` |
+| Metrics collection implementation (Apache DevLake, GitHub Actions DORA, OpenTelemetry, Prometheus) | `.claude/report-metrics.md` | New `community/guides/measuring-agentic-coding-impact.md` |
+| Beads initialization pattern (bead creation, parent/child structure, AC-* ID tracking) | `.claude/master-prompt-agentic-coding.md` | `dev-docs/` onboarding note |

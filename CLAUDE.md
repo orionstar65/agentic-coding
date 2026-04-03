@@ -2,6 +2,8 @@
 
 This repo ships a Go CLI (`agentic-coding init` / `agentic-coding upgrade`) and an MkDocs documentation site used as Pryon's internal guide to agentic coding practices.
 
+> **Before making structural changes** (reorganizing directories, adding content types, changing `community/` structure, modifying the CLI spec): read `dev-docs/design.md` first.
+
 ## Project structure
 
 - `cli/` — Go source for the `agentic-coding` CLI (Cobra commands, templates, detector, renderer)
@@ -64,7 +66,7 @@ Anti-patterns:
 - ✅ "The correction loop compounds: three minutes of documentation prevents re-explanation in every future session."
 - ✅ "The METR study found AI tools can slow experienced developers on unfamiliar tasks. That finding is part of the evidence base, not a footnote."
 
-This voice is intentional and derived from the original research foundation. Contributions that drift toward enthusiasm over evidence will be asked to revise.
+For the right voice applied to a real gotcha, see `community/gotchas/general/stale-documentation-compounds.md`.
 
 ## CLI architectural constraints
 
@@ -72,7 +74,7 @@ These decisions are settled. Do not change them without opening a discussion:
 
 **Confidence thresholds (`cli/detector/signals.go`):**
 - `MinConfidence = 0.7` — stacks below this are not reported. Do not lower without understanding polyglot detection.
-- Signal weights are spec-defined: `tsconfig.json`=1.0, `package.json+typescript`=0.8, `.nvmrc`=0.3, `go.mod`=1.0, `go.sum`=0.8, `pyproject.toml`=1.0, `requirements.txt`=0.8, `*.tf`=1.0. Changing a weight without understanding combinatorial effects will break detection.
+- Signal weights are spec-defined. Do not change a weight without understanding combinatorial effects on polyglot repos (e.g., `package.json` with no TypeScript + `go.mod` must not score as TypeScript). Full weight table: see `dev-docs/design.md`.
 
 **File operations (`cli/renderer/renderer.go`):**
 - `OpCreate` — write only if file is absent. For user-owned files (CLAUDE.md, AI_GUIDELINES.md).
@@ -106,6 +108,7 @@ When in doubt: if the content would help any Pryon engineer on any codebase, it 
 | Cursor migration is best-effort | Detect `.cursorrules`, print guidance, link to docs. Automatic conversion is brittle. |
 | All four stack templates (TS/Python/Go/Terraform) in v1.0 | Committed scope. ML was added later and is also included. |
 | Maturity labels: draft / reviewed / proven / graduated / archived | Enforced by CI schema. Adding labels requires a schema change and discussion. |
+| Content types: tip / gotcha / guide / setup / resource | Enforced by CI (`validate-frontmatter.py`). Adding a type requires schema change, CI update, and discussion. |
 | Community content graduates to claude-shared via promotion proposal | Do not shortcut by adding content directly to claude-shared. |
 
 For the "why not" reasoning behind each decision, see `dev-docs/design.md`.

@@ -103,7 +103,7 @@ def validate_file(path: str) -> tuple[bool, list[str]]:
         return True, []
 
     try:
-        content = Path(path).read_text(encoding="utf-8")
+        content = Path(path).read_text(encoding="utf-8-sig")
     except OSError as e:
         return False, [f"Cannot read file: {e}"]
 
