@@ -96,8 +96,10 @@ def validate_frontmatter(path: str, fm: dict) -> list[str]:
 
 def validate_file(path: str) -> tuple[bool, list[str]]:
     """Validate a single file. Returns (passed, errors)."""
-    # Skip .meta.yml files
+    # Skip .meta.yml files and contribution templates (which have intentional placeholder values)
     if path.endswith(".meta.yml"):
+        return True, []
+    if os.path.basename(path) == "_template.md":
         return True, []
 
     try:

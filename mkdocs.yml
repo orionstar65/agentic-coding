@@ -34,6 +34,7 @@ plugins:
   - search
   - tags:
       tags_file: docs/tags.md
+      enabled: true
       tags_allowed:
         - General
         - TypeScript
@@ -45,21 +46,38 @@ plugins:
       enable_creation_date: true
       type: date
 
+docs_dir: .
+use_directory_urls: false
+
 nav:
-  - Home: index.md
-  - Philosophy: philosophy.md
-  - Getting Started: getting-started.md
-  - Documentation Matters: why-documentation-matters.md
-  - FAQ: faq.md
-  - CLI Reference: cli-reference.md
-  - Browse by Tag: tags.md
+  - Home: docs/index.md
+  - Philosophy: docs/philosophy.md
+  - Getting Started: docs/getting-started.md
+  - Documentation Matters: docs/why-documentation-matters.md
+  - FAQ: docs/faq.md
+  - CLI Reference: docs/cli-reference.md
+  - Browse by Tag: docs/tags.md
   - Guides:
-    - First Contact Session: first-contact-session.md
-    - For Engineering Managers: for-engineering-managers.md
-    - Demo Day Guide: demo-day-guide.md
-    - Cursor Migration: cursor-migration.md
-    - Graduation Criteria: graduation-criteria.md
-  - Anti-Patterns: anti-patterns.md
+    - First Contact Session: docs/first-contact-session.md
+    - For Engineering Managers: docs/for-engineering-managers.md
+    - Demo Day Guide: docs/demo-day-guide.md
+    - Cursor Migration: docs/cursor-migration.md
+    - Graduation Criteria: docs/graduation-criteria.md
+  - Anti-Patterns: docs/anti-patterns.md
+  - Community:
+    - Tips:
+      - General: community/tips/general/
+      - TypeScript: community/tips/typescript/
+      - Python: community/tips/python/
+      - Go: community/tips/go/
+      - Terraform: community/tips/terraform/
+    - Gotchas:
+      - General: community/gotchas/general/
+      - TypeScript: community/gotchas/typescript/
+      - Python: community/gotchas/python/
+    - Guides: community/guides/
+    - Setups: community/setups/
+    - Resources: community/resources/
 
 markdown_extensions:
   - admonition

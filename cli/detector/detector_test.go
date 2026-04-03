@@ -20,8 +20,8 @@ func TestDetectTypeScriptWithTsconfig(t *testing.T) {
 	if result == nil {
 		t.Fatal("expected TypeScript to be detected")
 	}
-	if result.Confidence < 0.9 {
-		t.Errorf("expected confidence >= 0.9, got %f", result.Confidence)
+	if result.Confidence != 1.0 {
+		t.Errorf("expected confidence == 1.0, got %f", result.Confidence)
 	}
 }
 
@@ -253,6 +253,132 @@ func TestDetectMonoRepoBypassesMaxDepth(t *testing.T) {
 	}
 	if !found {
 		t.Error("Terraform should be detected at depth 4 when MonoRepo is true")
+	}
+}
+
+func TestDetectTypeScriptTsconfigPlusPackageJSON(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "tsconfig.json"), `{"compilerOptions":{}}`)
+	mustWriteFile(t, filepath.Join(dir, "package.json"), `{
+		"devDependencies": {
+			"typescript": "^5.0.0"
+		}
+	}`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackTypeScript)
+	if result == nil {
+		t.Fatal("expected TypeScript to be detected")
+	}
+	// tsconfig.json alone is 1.0; additional signals add 0.1 per signal, capped at 1.0
+	if result.Confidence < 1.0 {
+		t.Errorf("expected confidence == 1.0 for tsconfig.json + package.json with typescript dep, got %f", result.Confidence)
+	}
+}
+
+func TestDetectNvmrcOnlyBelowThreshold(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, ".nvmrc"), `18`)
+
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MinConfidence = 0.7
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatalf("DetectWithOptions() error: %v", err)
+	}
+
+	result := findStack(results, StackTypeScript)
+	if result != nil {
+		t.Errorf(".nvmrc alone (0.3) should not reach the 0.7 threshold, got confidence %f", result.Confidence)
+	}
+}
+
+func TestDetectMLFromRequirementsTxt(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `torch==2.0.0
+pandas==2.0.0
+numpy==1.24.0`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result == nil {
+		t.Fatal("expected ML to be detected from requirements.txt with torch and pandas")
+	}
+	if result.Confidence < 0.7 {
+		t.Errorf("expected ML confidence >= 0.7, got %f", result.Confidence)
+	}
+}
+
+func TestDetectMLNotFromPlainRequirementsTxt(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0
+requests==2.31.0`)
+
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MinConfidence = 0.7
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatalf("DetectWithOptions() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result != nil {
+		t.Errorf("ML should not be detected from plain requirements.txt without ML deps, got confidence %f", result.Confidence)
+	}
+}
+
+func TestDetectMLAndPythonPolyglot(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]
+name = "myml"`)
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `torch==2.0.0
+numpy==1.24.0`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	pyResult := findStack(results, StackPython)
+	mlResult := findStack(results, StackML)
+
+	if pyResult == nil {
+		t.Error("expected Python to be detected in ML polyglot repo")
+	}
+	if mlResult == nil {
+		t.Error("expected ML to be detected in ML polyglot repo")
+	}
+}
+
+func TestDetectMLFromIpynb(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "analysis.ipynb"), `{"cells":[],"metadata":{},"nbformat":4}`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result == nil {
+		t.Fatal("expected ML to be detected from .ipynb file")
+	}
+	if result.Confidence < 0.7 {
+		t.Errorf("expected ML confidence >= 0.7 from .ipynb, got %f", result.Confidence)
 	}
 }
 

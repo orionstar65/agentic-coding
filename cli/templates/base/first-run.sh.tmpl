@@ -11,17 +11,19 @@ fi
 mkdir -p "$(dirname "$MARKER")"
 touch "$MARKER"
 
-# Output additionalContext for Claude Code session start
-cat <<'BRIEFING_EOF'
-additionalContext:
-  You are starting your first session in this repository.
+# Locate the rendered briefing file (written by 'agentic-coding init')
+BRIEFING_FILE=".claude/first-run-briefing.md"
 
-  Key files to read for project context:
-  - CLAUDE.md (project directives and architecture rules)
-  - docs/AI_GUIDELINES.md (known gotchas and architecture notes)
-
-  Run /onboard to get a full orientation to the current project state.
-
-  When you encounter something Claude gets wrong, document it in docs/AI_GUIDELINES.md.
-  Three minutes of documentation prevents thirty minutes of re-explanation in every future session.
-BRIEFING_EOF
+# Output additionalContext as JSON for Claude Code's SessionStart hook protocol.
+# Claude Code expects a JSON object: {"additionalContext": "..."}
+if [ -f "$BRIEFING_FILE" ] && command -v python3 >/dev/null 2>&1; then
+    python3 - "$BRIEFING_FILE" <<'PYEOF'
+import json, sys
+content = open(sys.argv[1]).read()
+print(json.dumps({"additionalContext": content}))
+PYEOF
+else
+    # Fallback inline briefing if rendered file not found or python3 unavailable
+    python3 -c "import json; print(json.dumps({'additionalContext': 'Welcome to this repository. Read CLAUDE.md for project directives and docs/AI_GUIDELINES.md for known gotchas before making changes. Run /onboard to get a full orientation.'}))" 2>/dev/null || \
+    echo '{"additionalContext": "Welcome. Read CLAUDE.md and docs/AI_GUIDELINES.md before making changes. Run /onboard for orientation."}'
+fi

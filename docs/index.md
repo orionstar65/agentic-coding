@@ -31,6 +31,22 @@ Two things in one repository:
 - [CLI Reference](cli-reference.md) — `agentic-coding init` usage and flags
 - [FAQ](faq.md) — Honest answers to common objections
 
+## For teams
+
+| Audience | Start here |
+|---|---|
+| Engineering managers | [For Engineering Managers](for-engineering-managers.md) |
+| Facilitators and champions | [First Contact Session Guide](first-contact-session.md) |
+| Coming from Cursor | [Cursor Migration](cursor-migration.md) |
+| Everyone | [Why Documentation Matters](why-documentation-matters.md) |
+
+## Further reading
+
+- [Demo Day Guide](demo-day-guide.md) — Weekly knowledge-sharing format that works
+- [Anti-Patterns](anti-patterns.md) — Common mistakes and how to avoid them
+- [Graduation Criteria](graduation-criteria.md) — How community content reaches pryon/claude-shared
+- [Tags](tags.md) — Browse all content by stack or topic
+
 ## Community content
 
 Browse what other engineers have learned:

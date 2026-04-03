@@ -52,7 +52,7 @@ The proposal requires:
 - A champion willing to maintain the content in `claude-shared` with a 30-day warranty
 - A test plan for validating it works as a plugin
 
-Trusted committers review the proposal and vote. Two approvals proceed to graduation.
+Trusted committers review the proposal and vote. Two approvals proceed to graduation. A trusted committer is a core contributor with merge rights; the current list is in [CODEOWNERS](../CODEOWNERS).
 
 Graduated content:
 - Gets a `claude-shared` entry authored by the champion

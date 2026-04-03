@@ -18,7 +18,10 @@ type RenderContext struct {
 	Stacks      []string
 	Date        string // YYYY-MM-DD
 	MonoRepo    bool
-	CLIVersion  string
+	// Version is the CLI version (e.g. "1.0.0"). Use {{.Version}} in templates.
+	Version string
+	// CLIVersion is an alias for Version for backwards compatibility.
+	CLIVersion string
 }
 
 // NewRenderContext creates a RenderContext from a project root directory.
@@ -28,6 +31,7 @@ func NewRenderContext(rootPath string, stacks []string, monoRepo bool, cliVersio
 		Stacks:      stacks,
 		Date:        time.Now().Format("2006-01-02"),
 		MonoRepo:    monoRepo,
+		Version:     cliVersion,
 		CLIVersion:  cliVersion,
 	}
 }
@@ -56,7 +60,7 @@ func New(templateFS fs.FS, targetDir string, out io.Writer) *Renderer {
 
 // RenderTemplate renders a template string against ctx.
 func (r *Renderer) RenderTemplate(tmplContent string, ctx RenderContext) (string, error) {
-	t, err := template.New("").Parse(tmplContent)
+	t, err := template.New("").Option("missingkey=error").Parse(tmplContent)
 	if err != nil {
 		return "", fmt.Errorf("parse template: %w", err)
 	}
@@ -109,6 +113,7 @@ func (r *Renderer) executeCreate(op FileOperation, absPath string) OperationResu
 	if exists && !r.Force {
 		result.Action = "skipped"
 		fmt.Fprintf(r.Out, "  SKIPPED (exists): %s\n", op.Path)
+		r.logf("skipping %s: already exists and --force not set", op.Path)
 		return result
 	}
 
@@ -248,8 +253,9 @@ func (r *Renderer) PrintSummary(results []OperationResult) {
 	fmt.Fprintln(r.Out)
 }
 
+// logf writes a verbose-only message to the output writer.
 func (r *Renderer) logf(format string, args ...any) {
 	if r.Verbose {
-		fmt.Fprintf(r.Out, format, args...)
+		fmt.Fprintf(r.Out, "  [verbose] "+format+"\n", args...)
 	}
 }

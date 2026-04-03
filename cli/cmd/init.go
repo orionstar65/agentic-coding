@@ -1,6 +1,7 @@
 package cmd
 
 import (
+	"bufio"
 	"encoding/json"
 	"fmt"
 	"io/fs"
@@ -61,6 +62,14 @@ func runInit(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("get working directory: %w", err)
 	}
 
+	// Check for Cursor migration (before existing setup check per spec flow order).
+	if _, err := os.Stat(filepath.Join(cwd, ".cursorrules")); err == nil {
+		fmt.Println()
+		fmt.Println("  Cursor detected (.cursorrules found)")
+		fmt.Println("  See docs/cursor-migration.md for migration guidance.")
+		fmt.Println()
+	}
+
 	// Check for existing setup.
 	if !flagDryRun {
 		manifestPath := filepath.Join(cwd, ".agentic-coding.json")
@@ -85,16 +94,8 @@ func runInit(cmd *cobra.Command, args []string) error {
 		fmt.Println("No recognized stacks detected. Creating generic setup.")
 	}
 
-	// Check for Cursor migration.
-	if _, err := os.Stat(filepath.Join(cwd, ".cursorrules")); err == nil {
-		fmt.Println()
-		fmt.Println("  Cursor detected (.cursorrules found)")
-		fmt.Println("  See docs/cursor-migration.md for migration guidance.")
-		fmt.Println()
-	}
-
 	// Build operations from templates.
-	ops, err := buildOperations(stacks, cwd)
+	ops, err := buildOperations(stacks)
 	if err != nil {
 		return err
 	}
@@ -149,8 +150,8 @@ func runInit(cmd *cobra.Command, args []string) error {
 		}
 	}
 
-	printNextSteps()
 	promptStarterPack()
+	printNextSteps()
 
 	return nil
 }
@@ -180,7 +181,7 @@ func resolveStacks(dir string) ([]detector.Stack, error) {
 	return stacks, nil
 }
 
-func buildOperations(stacks []detector.Stack, targetDir string) ([]renderer.FileOperation, error) {
+func buildOperations(stacks []detector.Stack) ([]renderer.FileOperation, error) {
 	ops := baseOperations()
 
 	for _, s := range stacks {
@@ -188,7 +189,6 @@ func buildOperations(stacks []detector.Stack, targetDir string) ([]renderer.File
 		ops = append(ops, stackOps...)
 	}
 
-	_ = targetDir
 	return ops, nil
 }
 
@@ -214,6 +214,11 @@ func baseOperations() []renderer.FileOperation {
 			Type:    renderer.OpCreate,
 			Path:    ".claude/commands/sync-docs.md",
 			Content: loadTemplate("base/sync-docs.md.tmpl"),
+		},
+		{
+			Type:    renderer.OpCreate,
+			Path:    ".claude/first-run-briefing.md",
+			Content: loadTemplate("base/first-run-briefing.md.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
@@ -276,6 +281,8 @@ func capitalize(s string) string {
 		return "Go"
 	case "terraform":
 		return "Terraform"
+	case "ml":
+		return "ML"
 	default:
 		return strings.ToUpper(s[:1]) + s[1:]
 	}
@@ -316,8 +323,18 @@ func printNextSteps() {
 
 func promptStarterPack() {
 	fmt.Println()
-	fmt.Println("To install the Pryon agentic coding starter pack (requires pryon/claude-shared):")
+	fmt.Print("Install the Pryon agentic coding starter pack? (requires pryon/claude-shared) [y/N] ")
+
+	reader := bufio.NewReader(os.Stdin)
+	input, _ := reader.ReadString('\n')
+	input = strings.TrimSpace(strings.ToLower(input))
+
+	if input != "y" && input != "yes" {
+		return
+	}
+
 	fmt.Println()
+	fmt.Println("Run:")
 	fmt.Println("  claude marketplace add github:pryon/claude-shared")
 	fmt.Println("  claude plugins install pryon-baseline")
 }

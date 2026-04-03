@@ -69,7 +69,7 @@ The defense against cargo cult is the CLAUDE.md review habit. If your CLAUDE.md 
 
 ## The stale documentation death spiral
 
-Your own project's philosophy.md identifies this. It deserves a full treatment.
+The [three-layer model in philosophy.md](philosophy.md) identifies this. It deserves a full treatment.
 
 CLAUDE.md is written in week one. The project evolves. The CLAUDE.md doesn't. By week eight, the agent follows rules that describe how the project worked before a significant refactor, ignores the new patterns that have emerged, and reproduces problems that were documented as solved under the old architecture.
 

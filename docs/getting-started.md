@@ -47,6 +47,10 @@ Three things that make a good first session:
 
 3. **End the session by updating CLAUDE.md.** If Claude got something wrong because it didn't know about a constraint, add that constraint. If it kept suggesting a pattern you don't use, add a "never do X" rule. The next session starts better.
 
+**What to expect over time.**
+
+Early sessions will require more correction than later ones — that's normal and expected. Your CLAUDE.md is sparse at first, and Claude doesn't yet know your codebase's constraints. By week three or four, you'll notice it getting things right that it got wrong in week one. By month two, the gotcha list has real entries and sessions start pre-oriented. The value is in the compounding, not the first session.
+
 ---
 
 ## I'm coming from Cursor
@@ -134,5 +138,7 @@ You don't need to write a perfect CLAUDE.md from day one. Start with two sentenc
 **You don't need to review every line.** For infrastructure automation or data scripts, the important review is: does this do what I described, and does it handle the edge cases I care about? Run it on test data. Verify the output. That's the review process.
 
 **Ask Claude to explain what it built.** If something isn't clear, say "explain what this function does before moving on." This isn't a failure of confidence — it's the review that catches mistakes before they matter.
+
+**Use `/onboard` to get oriented in any repo.** If you're working in a codebase you didn't set up, run `/onboard` in Claude Code. It reads CLAUDE.md, the gotcha list, and the directory structure, then synthesizes a summary of what the project does and what matters. You don't need to read code to get oriented.
 
 The gotcha loop applies here too. When a script fails because Claude didn't know about a constraint (the CSV has a weird encoding, the API rate-limits on certain endpoints), document that constraint. Your CLAUDE.md grows into a specification of your environment, not just your code.

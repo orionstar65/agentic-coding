@@ -4,6 +4,12 @@ The most effective thing you can do for agentic coding adoption is make space fo
 
 ---
 
+## How to support without mandating
+
+The goal is to create conditions for adoption, not to create pressure for compliance. Mandates produce surface-level usage without culture change — which is worse than no adoption at all (see [Anti-Patterns: the mandate trap](anti-patterns.md)). The path is to make adoption easy, visible, and safe to try — then let the results speak.
+
+Concretely: give engineers time to explore, make your own usage visible, protect your champion's time, and remove the conditions that make compliance theater likely (sprint tracking, performance metrics, team comparisons). The sections below spell each of these out.
+
 ## What "making space" looks like
 
 **Use it yourself, visibly.** Not to show off. Not to hit a metric. Because you're curious and it's useful, and you share what you learn — including when it didn't work. Engineers watch what their managers do, not just what they say. If you describe agentic coding as important but never engage with it yourself, that signal is received.
@@ -46,9 +52,27 @@ The champion role requires specific support to function:
 
 The case for adding "maintains project context documentation" as an engineering competency is strong and not primarily about AI tools. Engineers who write clear specifications, maintain accurate architecture documentation, and document their debugging discoveries are valuable independently of any AI tooling. Agentic coding makes that value more immediately visible because the agent enforces documentation immediately, but the underlying skill was always worth developing.
 
-The specific language to propose: at each engineering level, add one criterion about documentation quality. Not "uses AI tools" — "maintains clear project context documentation (CLAUDE.md, ADRs, gotcha entries) that enables both new team members and automated tools to work effectively in the codebase." This is specific, observable, and connects to real engineering outcomes.
+The specific language to propose scales by level:
+
+- **IC3/E3:** "Writes clear CLAUDE.md sections for their area of the codebase. Documents gotchas discovered during debugging."
+- **IC4/E4:** "Maintains the team's AI_GUIDELINES.md. Contributes reusable patterns to the community knowledge base."
+- **IC5/E5:** "Establishes documentation practices for the team. Drives graduation of proven patterns to the shared plugin library."
+
+Not "uses AI tools" at any level — "creates and maintains the documentation that makes the codebase intelligible to both humans and agents." This is specific, observable, and connects to real engineering outcomes.
 
 Raise this with the engineering leadership team. Don't implement it unilaterally before the broader conversation. But raise it.
+
+---
+
+## What to expect over 90 days
+
+**Weeks 1–2:** Initial setup and friction. Engineers run `agentic-coding init`, install hooks, and have their first sessions. Some will be enthusiastic, some skeptical. CLAUDE.md files are sparse. Expect questions about how to frame tasks and some frustration when Claude gets things wrong. That's correct behavior — the correction loop is starting.
+
+**Weeks 3–4:** First real debugging sessions with AI assistance. Engineers who engage seriously will start adding gotcha entries to their AI_GUIDELINES.md. You'll start seeing which engineers find it genuinely useful versus which are going through the motions. The first demo day session usually happens here.
+
+**Month 2:** CLAUDE.md files become richer. Engineers notice faster session ramp-up as the gotcha list grows. The correction loop is visible — Claude is making different mistakes than it made in week one. New engineers on the team start benefiting from the accumulated context.
+
+**Month 3:** Team-level patterns emerge. Engineers start discussing what works and sharing patterns at demo day. The first community contributions appear. At least one engineer is probably ready to step into a champion-adjacent role. You'll have enough data to have a genuine conversation about what's working and what isn't.
 
 ---
 

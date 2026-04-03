@@ -77,6 +77,8 @@ Do not use recording as a surveillance mechanism. Engineers who know they might 
 
 **Inconsistent scheduling.** Same day, same time, every week. If demo day moves around, it stops being a rhythm and becomes a calendar item people forget. Protect the slot.
 
+**Timezone note for distributed teams.** "Friday afternoon" needs a specific time. A slot like "Friday 3:30–4:00 PM [primary timezone]" is better than "Friday afternoon." For teams spanning multiple timezones, pick the time that works for the majority and rotate the "best" slot annually. Record everything — the async-first culture makes timezone friction manageable as long as recordings are posted immediately after.
+
 ---
 
 ## The first demo day

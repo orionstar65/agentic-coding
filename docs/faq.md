@@ -91,8 +91,8 @@ even one complex debugging session typically justify the monthly cost.
 
 ## "Is this approved by security? Do I need to worry about data leaving Pryon?"
 
-Yes, Claude Code Enterprise is approved and already procured at Pryon. The security posture
-document covers data classification boundaries, MCP server allowlists, and hook protections.
+Yes, Claude Code Enterprise is approved and already procured at Pryon. The [security posture
+document](../security-posture.md) covers data classification boundaries, MCP server allowlists, and hook protections.
 Key point: do not paste customer PII, production database connection strings, active credentials,
 or classified information into Claude sessions. Code, documentation, and architectural context
 are generally safe. When in doubt, refer to the data classification boundaries in the security

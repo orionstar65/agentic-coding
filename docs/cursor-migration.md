@@ -61,6 +61,17 @@ The difference matters because Claude Code reads CLAUDE.md as instructions, not 
 
 ---
 
+## What doesn't transfer from Cursor
+
+Some Cursor capabilities have no direct equivalent in Claude Code:
+
+- **Inline suggestion tuning.** Cursor's completion behavior can be tuned for suggestion length, frequency, and style. Claude Code doesn't have inline completions — it works at the task level, not the cursor level.
+- **IDE-specific settings.** Cursor's panel layout, keybindings, and editor integrations are Cursor-specific. Claude Code has its own keybindings and VS Code/JetBrains extension, but they're separate.
+- **File-glob rules in `.cursorrules`.** Some `.cursorrules` files use glob-based scoping (`[*.test.ts]` sections) to apply different rules to different file types. Claude Code's `CLAUDE.md` doesn't have this syntax — rules apply globally to the session. You can achieve similar results by writing conditional rules: "When working in test files, always..."
+- **Cursor Tab.** Cursor's next-line prediction and multi-line completion feature is unique to Cursor. There's no equivalent in Claude Code.
+
+---
+
 ## What `.cursorrules` can't do that `CLAUDE.md` can
 
 **Session-level context.** Claude Code reads CLAUDE.md at the start of every session, making every session start oriented. `.cursorrules` applies to completion, not to the full session context.

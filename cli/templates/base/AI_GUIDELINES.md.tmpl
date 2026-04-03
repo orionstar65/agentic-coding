@@ -42,13 +42,13 @@ Speed of capture matters more than polish.
 
 ### Example gotcha format (replace with a real one after your first session)
 
-**Context:** Writing a new API handler that calls an external service.
+**Context:** Asked Claude to update tests after adding a new file to the project.
 
-**What went wrong:** Claude used a bare http.DefaultClient with no timeout. The service call hung indefinitely in staging.
+**What went wrong:** Claude kept referencing the old file structure and didn't include the new file in its analysis.
 
-**Root cause:** Claude didn't know we require explicit timeout configuration on all HTTP clients.
+**Root cause:** Claude Code's session context is built at session start. Files added mid-session aren't automatically visible — they require explicit mention.
 
-**Rule:** Always create an http.Client with a timeout. Never use http.DefaultClient. Use the constructor in internal/httpclient/client.go.
+**Rule:** After adding files mid-session, tell Claude: "I've added [path], please include it in your analysis." For the next session, Claude will see it automatically.
 
 ---
 

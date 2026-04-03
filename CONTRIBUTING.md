@@ -31,6 +31,20 @@ A guide covers a longer workflow, integration, or decision process. It lives in 
 
 A resource is a curated external link with annotation — why it matters, what it contributes, what to watch out for. It lives in `community/resources/`. Same process as a tip.
 
+### External tool or integration (5 minutes)
+
+If you've found a useful MCP server, VSCode extension, Claude Code plugin, or external integration that works well for agentic coding:
+
+1. Add it to `community/resources/` (e.g., `community/resources/your-tool-name.md`)
+2. Include:
+   - What the tool does and who it's for
+   - Your honest assessment: does it work as advertised?
+   - Any configuration notes, caveats, or gotchas
+3. Use `content_type: resource` in frontmatter
+4. One approval required
+
+Don't just link it — your annotation is the value. "This MCP server works great for X but has a known issue with Y" is more useful than a bare link.
+
 ## Frontmatter requirements
 
 All community content requires valid YAML frontmatter. CI validates this on every PR.
