@@ -2,7 +2,7 @@
 
 ## What actually changes
 
-Your job shifts from writing code to making the project self-explanatory — so that any session, human or AI, starts already oriented. This means specification, validation, and documentation become the high-leverage engineering activities. Writing code remains important. You will direct more of it than you write.
+Most engineers were trained to optimize for writing code faster. Agentic coding reorients the goal: make the project self-explanatory, and speed follows as a byproduct. Your job shifts from writing code to making the project self-explanatory — so that any session, human or AI, starts already oriented. This means specification, validation, and documentation become the high-leverage engineering activities. Writing code remains important. You will direct more of it than you write.
 
 This is not a claim about AI being better at coding than you. It isn't. You catch things the agent misses, spot patterns in errors it can't see, and make judgment calls it can't make. The shift is about where your judgment is most valuable: in decisions about what to build and how to constrain it, not in typing the implementation.
 

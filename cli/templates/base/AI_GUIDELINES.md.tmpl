@@ -22,10 +22,10 @@ Speed of capture matters more than polish.
 <!-- TODO: Add key architectural decisions here. -->
 <!-- Format: Decision → Rationale → What to do instead if tempted to deviate -->
 <!-- Example: -->
-<!-- ### Database access -->
-<!-- All database queries go through the repository layer (internal/repository/). -->
-<!-- Never write raw SQL in handlers or service functions. -->
-<!-- Rationale: keeps query logic testable and consistent. -->
+<!-- ### Service boundaries -->
+<!-- All external API calls go through the client layer (src/clients/). -->
+<!-- Never call external services directly from business logic. -->
+<!-- Rationale: keeps network calls testable and consistent. -->
 
 ## Known Gotchas
 
