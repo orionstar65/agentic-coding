@@ -5,7 +5,9 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
+	"github.com/pryon/agentic-coding/cli/renderer"
 	"github.com/spf13/cobra"
 )
 
@@ -89,6 +91,44 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 	}
 
 	fmt.Println("\n✓ Manifest updated.")
+
+	// Re-render managed files.
+	managedTemplates := map[string]string{
+		"install-hooks.sh": "base/install-hooks.sh.tmpl",
+		"first-run.sh":     "base/first-run.sh.tmpl",
+	}
+
+	ctx := renderer.NewRenderContext(filepath.Base(cwd), m.Stacks, false, version)
+	r := renderer.New(embeddedTemplates, cwd, os.Stdout)
+
+	for filename, tmplName := range managedTemplates {
+		filePath := filepath.Join(cwd, filename)
+		content, err := os.ReadFile(filePath)
+		if err != nil {
+			continue // file doesn't exist, skip
+		}
+		if !strings.Contains(string(content), "# BEGIN AGENTIC-CODING MANAGED") {
+			continue // not a managed file
+		}
+		tmplContent := loadTemplate(tmplName)
+		rendered, err := r.RenderTemplate(tmplContent, ctx)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not render %s: %v\n", filename, err)
+			continue
+		}
+		op := renderer.FileOperation{
+			Type:    renderer.OpManaged,
+			Path:    filename,
+			Content: rendered,
+		}
+		results := r.ExecuteAll([]renderer.FileOperation{op})
+		for _, res := range results {
+			if res.Error != nil {
+				fmt.Fprintf(os.Stderr, "Warning: could not update %s: %v\n", filename, res.Error)
+			}
+		}
+	}
+
 	fmt.Println("  Run './install-hooks.sh' to pick up any hook changes.")
 
 	return nil
