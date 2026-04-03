@@ -197,6 +197,57 @@ func mustWriteFile(t *testing.T, path, content string) {
 	}
 }
 
+func TestDetectMaxDepthRespected(t *testing.T) {
+	dir := t.TempDir()
+	// Create a .tf file at depth 4 (subdir/a/b/c/main.tf)
+	nested := filepath.Join(dir, "subdir", "a", "b", "c")
+	if err := os.MkdirAll(nested, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "main.tf"), []byte(""), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d := New(dir)
+	opts := DefaultDetectOptions() // MaxDepth: 3
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range results {
+		if r.Stack == StackTerraform {
+			t.Errorf("Terraform should not be detected at depth 4 with MaxDepth 3, got confidence %.2f", r.Confidence)
+		}
+	}
+}
+
+func TestDetectMonoRepoBypassesMaxDepth(t *testing.T) {
+	dir := t.TempDir()
+	// Same deep nesting
+	nested := filepath.Join(dir, "subdir", "a", "b", "c")
+	if err := os.MkdirAll(nested, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "main.tf"), []byte(""), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MonoRepo = true // should bypass MaxDepth
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, r := range results {
+		if r.Stack == StackTerraform {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("Terraform should be detected at depth 4 when MonoRepo is true")
+	}
+}
+
 func findStack(results []DetectionResult, stack Stack) *DetectionResult {
 	for i := range results {
 		if results[i].Stack == stack {
