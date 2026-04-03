@@ -39,8 +39,15 @@ Think of the last time Claude got something wrong in your codebase. What constra
 Write it as a CLAUDE.md rule right now:
 1. Open CLAUDE.md
 2. Find or create an "Architecture Rules" section
-3. Write: "Always [correct behavior]. Never [wrong behavior Claude did]. Because [reason]."
-4. Save and commit
+3. Add the rule in imperative form and commit
+
+```markdown
+## Architecture Rules
+
+Always use the repository layer (src/repositories/) for database access.
+Never write queries directly in route handlers — Claude will try to do this.
+Reason: keeps query logic testable and prevents N+1 issues in handlers.
+```
 
 That rule executes in your next session.
 

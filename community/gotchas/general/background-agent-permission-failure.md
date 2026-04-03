@@ -50,7 +50,7 @@ Security note: `allowedTools` pre-approves without asking. Review the list for y
 
 If a workflow breaks down mid-session, run `bd list --status=in_progress` before switching approaches. Close anything that's actually done. Don't let the issue list drift. The beads session close protocol exists for exactly this reason.
 
-## Rule
+## The rule
 
 Before dispatching any background subagent, verify `.claude/settings.json` has `allowedTools` configured. If it doesn't, either run `./install-hooks.sh` or add the list manually. Never assume a background agent will work without pre-approved tools.
 
