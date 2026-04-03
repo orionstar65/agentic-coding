@@ -5,9 +5,19 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 
+	"github.com/pryon/agentic-coding/cli/renderer"
 	"github.com/spf13/cobra"
 )
+
+// managedTemplates lists files that upgrade re-renders between BEGIN/END AGENTIC-CODING MANAGED markers.
+// CLAUDE.md and AI_GUIDELINES.md are intentionally excluded — they are user-owned files that
+// must never be overwritten by the CLI.
+var managedTemplates = map[string]string{
+	"install-hooks.sh": "base/install-hooks.sh.tmpl",
+	"first-run.sh":     "base/first-run.sh.tmpl",
+}
 
 var upgradeCmd = &cobra.Command{
 	Use:   "upgrade",
@@ -61,21 +71,73 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 	fmt.Printf("Current setup: version %s (CLI version %s)\n", m.Version, m.CLIVersion)
 	fmt.Printf("Current CLI:   version %s\n", version)
 
-	if m.CLIVersion == version {
+	// Backwards-compatible version check: support manifests that only have "version" (not "cli_version").
+	if m.CLIVersion == version || (m.CLIVersion == "" && m.Version == version) {
 		fmt.Println("Already up to date.")
 		return nil
 	}
 
-	fmt.Printf("\nUpgrading from %s to %s...\n", m.CLIVersion, version)
+	fromVersion := m.CLIVersion
+	if fromVersion == "" {
+		fromVersion = m.Version
+	}
+	fmt.Printf("\nUpgrading from %s to %s...\n", fromVersion, version)
 	fmt.Println("Only managed sections (between marker comments) will be updated.")
 	fmt.Println("Your customizations in CLAUDE.md and AI_GUIDELINES.md are safe.")
+
+	ctx := renderer.NewRenderContext(cwd, m.Stacks, false, version)
+	r := renderer.New(embeddedTemplates, cwd, os.Stdout)
+	r.DryRun = upgradeDryRun
+	r.Verbose = upgradeVerbose
+
+	// Re-render managed files.
+	var ops []renderer.FileOperation
+	for filename, tmplName := range managedTemplates {
+		filePath := filepath.Join(cwd, filename)
+		content, err := os.ReadFile(filePath)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue // file not present in this repo, skip
+			}
+			return fmt.Errorf("read managed file %s: %w", filename, err)
+		}
+		if !strings.Contains(string(content), "# BEGIN AGENTIC-CODING MANAGED") {
+			continue // not a managed file
+		}
+
+		tmplContent := loadTemplate(tmplName)
+		rendered, renderErr := r.RenderTemplate(tmplContent, ctx)
+		if renderErr != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not render %s: %v\n", filename, renderErr)
+			continue
+		}
+
+		if upgradeVerbose || upgradeDryRun {
+			fmt.Printf("\n--- %s (managed section)\n", filename)
+			fmt.Printf("+++ %s (new)\n", filename)
+			fmt.Println(rendered)
+		}
+
+		ops = append(ops, renderer.FileOperation{
+			Type:    renderer.OpManaged,
+			Path:    filename,
+			Content: rendered,
+		})
+	}
+
+	results := r.ExecuteAll(ops)
+	for _, res := range results {
+		if res.Error != nil {
+			fmt.Fprintf(os.Stderr, "Warning: could not update %s: %v\n", res.Operation.Path, res.Error)
+		}
+	}
 
 	if upgradeDryRun {
 		fmt.Println("\n[dry-run] No files were modified.")
 		return nil
 	}
 
-	// Update manifest with new CLI version.
+	// Write manifest only after all file operations succeed.
 	m.CLIVersion = version
 	m.Version = version
 
@@ -83,7 +145,6 @@ func runUpgrade(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("marshal manifest: %w", err)
 	}
-
 	if err := os.WriteFile(manifestPath, updated, 0644); err != nil {
 		return fmt.Errorf("write manifest: %w", err)
 	}

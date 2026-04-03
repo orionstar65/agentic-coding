@@ -86,11 +86,13 @@ See docs/AI_GUIDELINES.md. Pay particular attention to the Kafka section.
 The test: would this rule change behavior in a specific, observable way?
 
 **Rules that don't work:**
+
 - "Write clean code" — no specific behavior
 - "Use good error handling" — no specific behavior
 - "Follow Go conventions" — no specific behavior
 
 **Rules that work:**
+
 - "Always use `fmt.Errorf("context: %w", err)`. Never return bare `err`."
 - "Never create raw http.Client instances. Use the factory in internal/httpclient/client.go."
 - "Database transactions: use the TransactionManager in internal/db/transaction.go. Never call db.Begin() directly."
@@ -100,16 +102,19 @@ The difference: the working rules specify what to do, what not to do, and where 
 ## The evolution model
 
 CLAUDE.md grows with the project. Start with:
+
 - 3-5 architecture rules (the most important constraints)
 - A pointer to AI_GUIDELINES.md
 - The basic project description
 
 Add rules when:
+
 - Claude makes a mistake that reveals a missing constraint
 - You're about to start on a complex part of the codebase that has specific requirements
 - A PR review catches a pattern that shouldn't have been in the code
 
 Remove rules when:
+
 - The constraint no longer applies (you changed the pattern)
 - The rule is too vague to actually change behavior
 - The rule is covered more specifically by a gotcha in AI_GUIDELINES.md
@@ -117,6 +122,7 @@ Remove rules when:
 ## Versioning and reviewing
 
 CLAUDE.md is code. Commit it with the same care as code:
+
 - Include CLAUDE.md changes in the same commit as the architecture change they document
 - PR description for a refactor should note what CLAUDE.md changes accompany it
 - Code review should include a check that CLAUDE.md accurately reflects the new patterns

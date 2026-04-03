@@ -1,0 +1,7 @@
+## ML Rules
+
+- Use virtual environments; never install ML packages globally — they conflict across projects
+- Pin all dependency versions in requirements.txt, including transitive deps that matter for reproducibility
+- Keep data files out of the repo; use `.gitignore` to exclude `data/`, `*.csv`, `*.parquet`, `*.h5`, `*.pkl`
+- Notebooks are for exploration; production inference lives in `.py` files, not `.ipynb`
+- Always set random seeds explicitly (`torch.manual_seed`, `np.random.seed`, `random.seed`) for reproducibility

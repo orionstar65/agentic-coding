@@ -26,7 +26,7 @@ var stackSignals = map[Stack][]Signal{
 		},
 		{
 			Pattern: "package.json",
-			Weight:  0.6, // baseline JS; bumped to 0.9 if typescript in devDeps
+			Weight:  0.6, // baseline JS; 0.8 if typescript in devDeps (per spec)
 			ContentCheck: func(content []byte) float64 {
 				var pkg struct {
 					DevDependencies map[string]string `json:"devDependencies"`
@@ -38,7 +38,7 @@ var stackSignals = map[Stack][]Signal{
 				_, inDev := pkg.DevDependencies["typescript"]
 				_, inDep := pkg.Dependencies["typescript"]
 				if inDev || inDep {
-					return 0.9
+					return 0.8
 				}
 				return 0.6
 			},
@@ -108,7 +108,7 @@ var stackSignals = map[Stack][]Signal{
 					}
 				}
 				if count >= 2 {
-					return 0.9
+					return 0.8
 				}
 				if count == 1 {
 					return 0.7
@@ -122,7 +122,7 @@ var stackSignals = map[Stack][]Signal{
 		},
 		{
 			Pattern: "Pipfile",
-			Weight:  0.3, // only if ML deps present
+			Weight:  0.3, // Weight is unused when ContentCheck is non-nil; ContentCheck returns scored value or 0.0
 			ContentCheck: func(content []byte) float64 {
 				text := strings.ToLower(string(content))
 				mlDeps := []string{"torch", "tensorflow", "sklearn", "keras"}

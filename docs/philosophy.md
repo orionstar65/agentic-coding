@@ -2,7 +2,7 @@
 
 ## What actually changes
 
-Your job shifts from writing code to making the project self-explanatory — so that any session, human or AI, starts already oriented. This means specification, validation, and documentation become the high-leverage engineering activities. Writing code remains important. You will direct more of it than you write.
+Most engineers were trained to optimize for writing code faster. Agentic coding reorients the goal: make the project self-explanatory, and speed follows as a byproduct. Your job shifts from writing code to making the project self-explanatory — so that any session, human or AI, starts already oriented. This means specification, validation, and documentation become the high-leverage engineering activities. Writing code remains important. You will direct more of it than you write.
 
 This is not a claim about AI being better at coding than you. It isn't. You catch things the agent misses, spot patterns in errors it can't see, and make judgment calls it can't make. The shift is about where your judgment is most valuable: in decisions about what to build and how to constrain it, not in typing the implementation.
 
@@ -28,9 +28,14 @@ Effective agentic coding practice organizes into three layers, each amplifying t
 
 **Capture**: The raw material. Gotcha entries in `AI_GUIDELINES.md` after debugging sessions that produced surprises. Architecture decisions when they're made, not retroactively. `/sync-docs` command runs after significant refactors. The correction loop run consistently — every time Claude gets something wrong, the question is not "how do I fix this in context?" but "what rule belongs in CLAUDE.md so this doesn't happen again?"
 
-**Enforce**: Making the important rules impossible to ignore. Pre-commit hooks that check structure — not semantics, structure. The first-run briefing script that loads context once per developer session. Hooks that remind you to update Jira before closing a session. These aren't bureaucracy; they're the externalization of judgment you've already made. If you've decided that CLAUDE.md must be updated when architecture changes, a hook enforces that decision without requiring you to remember it.
+**Enforce**: Making the important rules impossible to ignore. Pre-commit hooks that check structure — not semantics, structure. The first-run briefing script (`first-run.sh`) that loads context once per developer session. Hooks that remind you to update Jira before closing a session. These aren't bureaucracy; they're the externalization of judgment you've already made. If you've decided that CLAUDE.md must be updated when architecture changes, a hook enforces that decision without requiring you to remember it. The `install-hooks.sh` script installs this layer: it wires the pre-commit structural check and the Claude Code `SessionStart` hook that runs `first-run.sh` at every new session.
 
 **Activate**: The high-leverage commands that put captured knowledge to work. `/onboard` reads CLAUDE.md, the gotcha list, the directory structure, and the package manifest — then synthesizes a current picture of what this project is and what matters. `/sync-docs` reads documentation and source code looking for semantic drift — method references that don't match, forward-looking language that's now past, architectural descriptions that describe a prior state. These commands don't generate documentation; they use documentation you've already written.
+
+`agentic-coding init` installs all three layers in one command: it creates CLAUDE.md and
+AI_GUIDELINES.md (Capture), installs pre-commit hooks and the SessionStart briefing (Enforce),
+and adds the /onboard and /sync-docs slash commands (Activate). The three layers are not
+abstract — they are the files in your repository.
 
 The compounding effect is real and measurable. Week one, you run `agentic-coding init`, get a starter CLAUDE.md, and start writing. Week four, Claude has learned your codebase's constraints. Month three, a new engineer running `/onboard` gets a synthesized orientation that captures things you know implicitly but never had time to explain. The CLAUDE.md you curate becomes institutional memory that serves both humans and agents.
 
@@ -50,7 +55,7 @@ The "Compound" step in CE's workflow — systematically codifying learnings from
 
 ## What the evidence actually says
 
-A nonprofit called METR studied AI coding tools under controlled conditions and found that they made developers 19% slower in certain scenarios. That result caused predictable debate. It shouldn't. Bain's 2025 Technology Report found 10-15% real productivity gains org-wide. DORA's 2025 report found that "AI is not a solution in a box; it's an amplifier. It is a mirror that reflects the reality of your current engineering culture."
+A nonprofit called METR studied AI coding tools under controlled conditions and found that they made experienced developers 19% slower in certain scenarios. That result caused predictable debate. It shouldn't. Bain's 2025 Technology Report found 10-15% real productivity gains org-wide. DORA's 2025 report found that "AI is not a solution in a box; it's an amplifier. It is a mirror that reflects the reality of your current engineering culture."
 
 These findings are compatible, not contradictory. The METR study measured tool use in isolation. The Bain and DORA findings measure system-level outcomes when engineering practices are strong. The pattern that emerges: AI tools amplify existing practices. Teams with strong testing, code review, and documentation cultures get measurably better outcomes. Teams without them accelerate their existing debt.
 

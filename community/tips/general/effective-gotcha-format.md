@@ -44,6 +44,7 @@ Minimum viable gotcha: the rule. Even if you can't fill in context and root caus
 ## Good vs bad examples
 
 **Bad gotcha:**
+
 ```
 ### Error handling
 Claude doesn't handle errors correctly. Make sure to handle errors properly.
@@ -52,6 +53,7 @@ Claude doesn't handle errors correctly. Make sure to handle errors properly.
 This tells Claude nothing specific. "Handle errors properly" doesn't change any behavior.
 
 **Good gotcha:**
+
 ```
 ### Always wrap errors with fmt.Errorf, never return bare errors
 
@@ -69,11 +71,13 @@ Never return bare `err` from functions in internal/. The %w verb preserves the e
 ## When to use a gotcha vs a CLAUDE.md architecture rule
 
 **CLAUDE.md** is for rules that apply globally and should shape every session:
+
 - Core patterns (dependency injection, error wrapping)
 - Things Claude should never do
 - Project-level constraints
 
 **AI_GUIDELINES.md gotchas** are for specific situations that produced a specific failure:
+
 - "When doing X, don't do Y because Z"
 - Cases where the general rule doesn't obviously cover the specific situation
 - Failures that happened in a specific file or module context

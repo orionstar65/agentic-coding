@@ -25,6 +25,7 @@ agentic-coding init
 ```
 
 This creates:
+
 - `CLAUDE.md` — the project context file Claude reads at every session start
 - `docs/AI_GUIDELINES.md` — architecture notes and gotcha entries
 - `.claude/commands/onboard.md` — the `/onboard` slash command
@@ -46,6 +47,10 @@ Three things that make a good first session:
 2. **Expect iteration, not magic.** Claude will probably get some things wrong on the first pass. That's not failure — that's the correction loop starting. When it gets something wrong, note what was missing from context.
 
 3. **End the session by updating CLAUDE.md.** If Claude got something wrong because it didn't know about a constraint, add that constraint. If it kept suggesting a pattern you don't use, add a "never do X" rule. The next session starts better.
+
+**What to expect over time.**
+
+Early sessions will require more correction than later ones — that's normal and expected. Your CLAUDE.md is sparse at first, and Claude doesn't yet know your codebase's constraints. By week three or four, you'll notice it getting things right that it got wrong in week one. By month two, the gotcha list has real entries and sessions start pre-oriented. The value is in the compounding, not the first session.
 
 ---
 
@@ -122,6 +127,7 @@ agentic-coding init
 The difference is what to focus on.
 
 **The most important artifact is your CLAUDE.md.** More than any specific technique, the quality of your CLAUDE.md determines the quality of your sessions. It should describe:
+
 - What this project or script does
 - What the output should look like
 - Any constraints or requirements that aren't obvious from the code
@@ -134,5 +140,7 @@ You don't need to write a perfect CLAUDE.md from day one. Start with two sentenc
 **You don't need to review every line.** For infrastructure automation or data scripts, the important review is: does this do what I described, and does it handle the edge cases I care about? Run it on test data. Verify the output. That's the review process.
 
 **Ask Claude to explain what it built.** If something isn't clear, say "explain what this function does before moving on." This isn't a failure of confidence — it's the review that catches mistakes before they matter.
+
+**Use `/onboard` to get oriented in any repo.** If you're working in a codebase you didn't set up, run `/onboard` in Claude Code. It reads CLAUDE.md, the gotcha list, and the directory structure, then synthesizes a summary of what the project does and what matters. You don't need to read code to get oriented.
 
 The gotcha loop applies here too. When a script fails because Claude didn't know about a constraint (the CSV has a weird encoding, the API rate-limits on certain endpoints), document that constraint. Your CLAUDE.md grows into a specification of your environment, not just your code.

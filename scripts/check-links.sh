@@ -1,15 +1,10 @@
 #!/bin/bash
-# check-links.sh — Check for broken links in markdown files
+# check-links.sh — Check for broken local links in markdown files
+# This script only checks local (relative) links; external URLs are not fetched.
 # Usage: bash scripts/check-links.sh [--local-only]
+# --local-only is accepted for CI compatibility (local-only is the default and only mode).
 
 set -euo pipefail
-
-LOCAL_ONLY=false
-for arg in "$@"; do
-    case $arg in
-        --local-only) LOCAL_ONLY=true ;;
-    esac
-done
 
 REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 BROKEN=0

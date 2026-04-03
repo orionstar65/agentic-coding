@@ -17,12 +17,14 @@ Monorepos have two levels of context: the organization-level constraints that ap
 ## The two-level CLAUDE.md model
 
 **Root CLAUDE.md** — organization-level rules:
+
 - Technology standards that apply across all packages
 - Cross-cutting constraints (security, data handling, deployment)
 - How the monorepo is organized and how packages relate
 - Pointer to package-level CLAUDE.md for package-specific rules
 
 **Package-level CLAUDE.md** — package-specific rules:
+
 - Architecture patterns specific to this package
 - Dependencies and how to use them
 - Testing conventions for this package
@@ -47,6 +49,7 @@ monorepo/
 ## What goes where
 
 **Root CLAUDE.md:**
+
 ```markdown
 ## Organization Standards
 
@@ -60,6 +63,7 @@ See each package's CLAUDE.md for package-specific architecture constraints.
 ```
 
 **Package CLAUDE.md:**
+
 ```markdown
 ## auth-service
 
@@ -89,12 +93,14 @@ This is the behavior you want — org rules + package rules — but it consumes 
 ## Shared gotchas vs package-specific gotchas
 
 **Root AI_GUIDELINES.md** — gotchas that apply across the whole repo:
+
 - Cross-package import mistakes
 - Build system gotchas
 - Deployment and infrastructure errors
 - Security patterns that apply everywhere
 
 **Package AI_GUIDELINES.md** — gotchas specific to that package:
+
 - Third-party library-specific issues
 - Patterns specific to this package's domain
 - Mistakes specific to this package's architecture

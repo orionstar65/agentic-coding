@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 )
 
 // Stack represents a supported technology stack.
@@ -217,7 +218,7 @@ func collectFiles(rootPath string, opts DetectOptions) (map[string]bool, error) 
 				return nil
 			}
 			if rel != "." {
-				depth := len(filepath.SplitList(filepath.ToSlash(rel)))
+				depth := strings.Count(filepath.ToSlash(rel), "/") + 1
 				if !opts.MonoRepo && depth > opts.MaxDepth {
 					return filepath.SkipDir
 				}

@@ -25,6 +25,8 @@ The goal is one specific outcome: by the end, each engineer has completed a real
 
 Use a peer as facilitator, not a manager. The research on transformative learning is clear: a manager in the room changes the dynamic from exploration to performance. The paradigm shift requires psychological safety. This isn't a demo for leadership — it's a practice session for practitioners.
 
+**Recommended group size:** 4–8 participants per facilitator. The 30-minute hands-on segment requires the facilitator to circulate and help. Above 8 participants, add a second facilitator or split into two groups. Below 4, the group energy is harder to sustain — though 1:1 sessions work well for skeptical engineers who don't want to explore publicly.
+
 ---
 
 ## Minutes 0–10: Frame the paradigm shift, not the tool

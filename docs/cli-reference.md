@@ -1,23 +1,45 @@
 # CLI Reference
 
+## Global flags
+
+```
+Usage:
+  agentic-coding [command] [flags]
+
+Available Commands:
+  init        Bootstrap a repository for agentic coding
+  upgrade     Update managed files in an existing agentic coding setup
+  help        Help about any command
+
+Global Flags:
+  --version   Print CLI version and exit
+  -h, --help  Help for agentic-coding
+```
+
+---
+
 ## Installation
 
 **Via install script (recommended):**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pryon/agentic-coding/main/install.sh | bash
 ```
 
 **Via Homebrew:**
+
 ```bash
 brew install pryon/tap/agentic-coding
 ```
 
 **Via Go:**
+
 ```bash
 go install github.com/pryon/agentic-coding/cli@latest
 ```
 
 Verify installation:
+
 ```bash
 agentic-coding --version
 ```
@@ -62,6 +84,8 @@ Flags:
 
 8. **Prints summary.** Lists every file created, modified, and skipped. Followed by numbered next steps.
 
+`first-run.sh` is the SessionStart briefing script. Run `./install-hooks.sh` to wire it into Claude Code's `SessionStart` hook so it fires automatically at the start of each session. On first run it injects project context; on subsequent runs it exits immediately (zero cost).
+
 ### Example output
 
 ```
@@ -100,15 +124,37 @@ Usage:
 
 Flags:
   --dry-run           Show what would change without writing
-  --verbose           Print detailed diff output
+  --verbose           Print managed region diff before writing
   -h, --help          Help for upgrade
+
+Note: --stack and --force do not apply to upgrade. Stack selection and file overwrite
+behavior are not relevant to managed region updates.
 ```
 
-### What it does
+### What upgrade does
 
-Reads `.agentic-coding.json` and compares the version that initialized the repo against the current CLI version. Shows a diff of what would change in managed files. Updates only files marked as `managed` (content between `# BEGIN AGENTIC-CODING MANAGED` and `# END AGENTIC-CODING MANAGED` markers).
+Reads `.agentic-coding.json` and compares the version that initialized the repo against the current CLI version. Updates only files marked as `managed` (content between `# BEGIN AGENTIC-CODING MANAGED` and `# END AGENTIC-CODING MANAGED` markers). Writes the updated manifest only after all file operations succeed.
 
 **Never modifies:** `CLAUDE.md`, `docs/AI_GUIDELINES.md`, or any file you've customized beyond the managed regions.
+
+**Managed files:** `install-hooks.sh`, `first-run.sh`. Your customizations outside the managed markers are preserved.
+
+### Example upgrade output
+
+```
+Current setup: version 1.0.0 (CLI version 1.0.0)
+Current CLI:   version 1.1.0
+
+Upgrading from 1.0.0 to 1.1.0...
+Only managed sections (between marker comments) will be updated.
+Your customizations in CLAUDE.md and AI_GUIDELINES.md are safe.
+
+  ↳ install-hooks.sh — updated managed block
+  ↳ first-run.sh — updated managed block
+
+✓ Manifest updated.
+  Run './install-hooks.sh' to pick up any hook changes.
+```
 
 ---
 

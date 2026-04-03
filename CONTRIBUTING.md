@@ -9,9 +9,11 @@ Contributions to `pryon/agentic-coding` come in several forms. Most contribution
 A tip is a short, specific technique — one problem, one solution, one CLAUDE.md rule. It lives in `community/tips/<stack>/`.
 
 1. Copy the template:
+
    ```bash
    cp community/tips/_template.md community/tips/<stack>/your-tip-name.md
    ```
+
 2. Fill in the frontmatter and write the tip. Required fields: `title`, `author`, `date`, `last_verified`, `tags`, `content_type: tip`, `maturity: draft`, `description`.
 3. Open a PR using the [tip PR template](.github/PULL_REQUEST_TEMPLATE/tip.md).
 4. CI validates the frontmatter automatically. Fix any failures.
@@ -30,6 +32,20 @@ A guide covers a longer workflow, integration, or decision process. It lives in 
 ### Resource
 
 A resource is a curated external link with annotation — why it matters, what it contributes, what to watch out for. It lives in `community/resources/`. Same process as a tip.
+
+### External tool or integration (5 minutes)
+
+If you've found a useful MCP server, VSCode extension, Claude Code plugin, or external integration that works well for agentic coding:
+
+1. Add it to `community/resources/` (e.g., `community/resources/your-tool-name.md`)
+2. Include:
+   - What the tool does and who it's for
+   - Your honest assessment: does it work as advertised?
+   - Any configuration notes, caveats, or gotchas
+3. Use `content_type: resource` in frontmatter
+4. One approval required
+
+Don't just link it — your annotation is the value. "This MCP server works great for X but has a known issue with Y" is more useful than a bare link.
 
 ## Frontmatter requirements
 
@@ -66,6 +82,7 @@ To promote content to a higher maturity level, open a PR that updates the `matur
 ## Stack template contributions
 
 Adding support for a new stack (e.g., Ruby, Rust, Java) requires changes to:
+
 1. `cli/detector/signals.go` — Add detection signals
 2. `cli/cmd/init.go` — Add stack-specific template operations
 3. `templates/<stack>/` — Add template files

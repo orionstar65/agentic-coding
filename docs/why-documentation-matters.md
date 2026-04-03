@@ -79,3 +79,7 @@ In agentic coding, documentation quality is a team outcome. The CLAUDE.md your t
 This changes the value proposition: maintaining CLAUDE.md is no longer an individual act of goodwill toward future engineers. It's infrastructure that improves every engineer's sessions, every day.
 
 That's a different conversation. And it's the right one to have.
+
+---
+
+See [philosophy.md](philosophy.md) for the three-layer model (Capture → Enforce → Activate) that structures this practice, and [getting-started.md](getting-started.md) to begin implementing it.

@@ -18,7 +18,10 @@ type RenderContext struct {
 	Stacks      []string
 	Date        string // YYYY-MM-DD
 	MonoRepo    bool
-	CLIVersion  string
+	// Version is the CLI version (e.g. "1.0.0"). Use {{.Version}} in templates.
+	Version string
+	// CLIVersion is an alias for Version for backwards compatibility.
+	CLIVersion string
 }
 
 // NewRenderContext creates a RenderContext from a project root directory.
@@ -28,6 +31,7 @@ func NewRenderContext(rootPath string, stacks []string, monoRepo bool, cliVersio
 		Stacks:      stacks,
 		Date:        time.Now().Format("2006-01-02"),
 		MonoRepo:    monoRepo,
+		Version:     cliVersion,
 		CLIVersion:  cliVersion,
 	}
 }
@@ -56,7 +60,7 @@ func New(templateFS fs.FS, targetDir string, out io.Writer) *Renderer {
 
 // RenderTemplate renders a template string against ctx.
 func (r *Renderer) RenderTemplate(tmplContent string, ctx RenderContext) (string, error) {
-	t, err := template.New("").Parse(tmplContent)
+	t, err := template.New("").Option("missingkey=error").Parse(tmplContent)
 	if err != nil {
 		return "", fmt.Errorf("parse template: %w", err)
 	}
@@ -76,7 +80,7 @@ func (r *Renderer) ExecuteOperation(op FileOperation) OperationResult {
 
 	if r.DryRun {
 		result.Action = "dry-run"
-		r.logf("  [dry-run] would %s: %s\n", op.Type, op.Path)
+		fmt.Fprintf(r.Out, "  [dry-run] would %s: %s\n", op.Type, op.Path)
 		return result
 	}
 
@@ -108,7 +112,8 @@ func (r *Renderer) executeCreate(op FileOperation, absPath string) OperationResu
 
 	if exists && !r.Force {
 		result.Action = "skipped"
-		r.logf("  SKIPPED (exists): %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  SKIPPED (exists): %s\n", op.Path)
+		r.logf("skipping %s: already exists and --force not set", op.Path)
 		return result
 	}
 
@@ -119,10 +124,10 @@ func (r *Renderer) executeCreate(op FileOperation, absPath string) OperationResu
 
 	if exists {
 		result.Action = "updated"
-		r.logf("  ✓ %s (overwritten)\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s (overwritten)\n", op.Path)
 	} else {
 		result.Action = "created"
-		r.logf("  ✓ %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s\n", op.Path)
 	}
 	return result
 }
@@ -138,7 +143,7 @@ func (r *Renderer) executeInject(op FileOperation, absPath string) OperationResu
 
 	if op.SkipIf != "" && strings.Contains(string(existing), op.SkipIf) {
 		result.Action = "skipped"
-		r.logf("  SKIPPED (already present): %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  SKIPPED (already present): %s\n", op.Path)
 		return result
 	}
 
@@ -154,7 +159,7 @@ func (r *Renderer) executeInject(op FileOperation, absPath string) OperationResu
 	}
 
 	result.Action = "injected"
-	r.logf("  ↳ %s — injected\n", op.Path)
+	fmt.Fprintf(r.Out, "  ↳ %s — injected\n", op.Path)
 	return result
 }
 
@@ -176,7 +181,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 			return result
 		}
 		result.Action = "created"
-		r.logf("  ✓ %s\n", op.Path)
+		fmt.Fprintf(r.Out, "  ✓ %s\n", op.Path)
 		return result
 	}
 
@@ -196,7 +201,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 			return result
 		}
 		result.Action = "appended"
-		r.logf("  ↳ %s — appended managed block\n", op.Path)
+		fmt.Fprintf(r.Out, "  ↳ %s — appended managed block\n", op.Path)
 		return result
 	}
 
@@ -211,7 +216,7 @@ func (r *Renderer) executeManaged(op FileOperation, absPath string) OperationRes
 	}
 
 	result.Action = "updated"
-	r.logf("  ↳ %s — updated managed block\n", op.Path)
+	fmt.Fprintf(r.Out, "  ↳ %s — updated managed block\n", op.Path)
 	return result
 }
 
@@ -248,8 +253,9 @@ func (r *Renderer) PrintSummary(results []OperationResult) {
 	fmt.Fprintln(r.Out)
 }
 
+// logf writes a verbose-only message to the output writer.
 func (r *Renderer) logf(format string, args ...any) {
-	if r.Verbose || true { // always show operation results
-		fmt.Fprintf(r.Out, format, args...)
+	if r.Verbose {
+		fmt.Fprintf(r.Out, "  [verbose] "+format+"\n", args...)
 	}
 }

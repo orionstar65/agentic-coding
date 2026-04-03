@@ -19,6 +19,7 @@ Neither model is universally better. They're different tools for different workf
 Cursor's `.cursorrules` file and Claude Code's `CLAUDE.md` file serve the same fundamental purpose: giving the AI context about your project's constraints, conventions, and preferences. The content that belongs in one generally belongs in the other.
 
 **Transfers directly:**
+
 - Project description (what this is, what it does)
 - Architecture rules ("this project follows X pattern", "we use library Y for Z")
 - Naming conventions
@@ -40,9 +41,11 @@ The difference matters because Claude Code reads CLAUDE.md as instructions, not 
 `agentic-coding init` detects `.cursorrules` and gives you migration guidance automatically. If you want to do it manually:
 
 1. **Run the bootstrap CLI:**
+
    ```bash
    agentic-coding init
    ```
+
    This creates a starter `CLAUDE.md` and the supporting files. It won't modify or delete `.cursorrules`.
 
 2. **Open both files side by side.** Read through `.cursorrules` section by section.
@@ -58,6 +61,17 @@ The difference matters because Claude Code reads CLAUDE.md as instructions, not 
    - Architecture decisions that explain *why*, not just *what*
 
 5. **Run `/onboard`** to verify Claude understands the constraints. If it gets anything wrong, that's a documentation gap to fill.
+
+---
+
+## What doesn't transfer from Cursor
+
+Some Cursor capabilities have no direct equivalent in Claude Code:
+
+- **Inline suggestion tuning.** Cursor's completion behavior can be tuned for suggestion length, frequency, and style. Claude Code doesn't have inline completions — it works at the task level, not the cursor level.
+- **IDE-specific settings.** Cursor's panel layout, keybindings, and editor integrations are Cursor-specific. Claude Code has its own keybindings and VS Code/JetBrains extension, but they're separate.
+- **File-glob rules in `.cursorrules`.** Some `.cursorrules` files use glob-based scoping (`[*.test.ts]` sections) to apply different rules to different file types. Claude Code's `CLAUDE.md` doesn't have this syntax — rules apply globally to the session. You can achieve similar results by writing conditional rules: "When working in test files, always..."
+- **Cursor Tab.** Cursor's next-line prediction and multi-line completion feature is unique to Cursor. There's no equivalent in Claude Code.
 
 ---
 

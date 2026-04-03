@@ -44,7 +44,15 @@ These are well-suited to Claude Code's agentic style:
 
 ## Scope tasks, don't scope prompts
 
-The best Cursor prompts are often short ("complete this function"). The best Claude Code tasks are scoped specifications ("add input validation to the POST /users endpoint: reject null or empty names, reject emails without @, return 422 with error details in the body, add a test for each invalid case").
+The best Cursor prompts are often short ("complete this function"). The best Claude Code tasks are scoped specifications:
+
+```
+add input validation to the POST /users endpoint:
+- reject null or empty name fields (422)
+- reject emails without @ (422)
+- return error details in the response body
+- add a test for each invalid case
+```
 
 More specific task descriptions produce better outputs. If you get something wrong, add the missing constraint to CLAUDE.md so you don't have to specify it every time.
 

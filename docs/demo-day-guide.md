@@ -21,6 +21,7 @@ The mechanism: when demos happen weekly, engineers plan their week with demos in
 **Format:** Real terminal. Real code. Real work from this week. No slides. No selling.
 
 **Rules:**
+
 - No demo shaming. "Nothing to show this week" is always fine. Never single anyone out.
 - No "this is how it should be done." Curiosity only. If you have a better approach, share it as a question: "Have you tried X?" — not as a correction.
 - No polished presentations. The more informal, the better. Unpolished demos signal that the bar is accessible.
@@ -76,6 +77,8 @@ Do not use recording as a surveillance mechanism. Engineers who know they might 
 **Demo shaming.** Any comment that implies "you should have done it differently" will reduce future participation. The facilitator's job is to protect the psychological safety of the format. Redirect immediately: "That's interesting — have you tried X?" rather than "You should have used Y."
 
 **Inconsistent scheduling.** Same day, same time, every week. If demo day moves around, it stops being a rhythm and becomes a calendar item people forget. Protect the slot.
+
+**Timezone note for distributed teams.** "Friday afternoon" needs a specific time. A slot like "Friday 3:30–4:00 PM [primary timezone]" is better than "Friday afternoon." For teams spanning multiple timezones, pick the time that works for the majority and rotate the "best" slot annually. Record everything — the async-first culture makes timezone friction manageable as long as recordings are posted immediately after.
 
 ---
 

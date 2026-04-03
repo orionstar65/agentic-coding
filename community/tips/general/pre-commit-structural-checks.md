@@ -25,6 +25,7 @@ Claude rarely breaks file structure by accident. When it does, a structural chec
 ## Effective structural checks
 
 **Import conventions:**
+
 ```bash
 # Ensure all internal packages use the correct module path
 if git diff --cached --name-only | grep -q '\.go$'; then
@@ -35,6 +36,7 @@ fi
 ```
 
 **Required files present:**
+
 ```bash
 # Ensure new service directories have required files
 for dir in $(git diff --cached --name-only | grep 'internal/services/' | xargs -I{} dirname {} | sort -u); do
@@ -46,6 +48,7 @@ done
 ```
 
 **Config key validation:**
+
 ```bash
 # Ensure required environment variables are documented
 if git diff --cached --name-only | grep -q 'config\.go'; then
@@ -56,6 +59,7 @@ fi
 ```
 
 **CLAUDE.md freshness reminder:**
+
 ```bash
 # Remind developer to update CLAUDE.md when architecture files change
 if git diff --cached --name-only | grep -qE '\.(go|ts|py|tf)$'; then
@@ -70,6 +74,7 @@ fi
 ## What to avoid
 
 **Semantic checks that fail on valid code:**
+
 ```bash
 # Too broad — will catch legitimate use cases
 if git diff --cached | grep '^+.*\.unwrap()'; then
@@ -90,6 +95,7 @@ Always provide a `--no-verify` escape hatch for genuinely exceptional cases. The
 Pre-commit hooks serve a specific function in agentic coding: they catch the structural mistakes Claude makes when it doesn't know your conventions well yet, or when a constraint wasn't in CLAUDE.md.
 
 When a hook fires, the right response is usually:
+
 1. Fix the structural issue (or confirm it's intentional)
 2. Consider whether the convention should be in CLAUDE.md (so Claude catches it before commit)
 

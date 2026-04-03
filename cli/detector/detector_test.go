@@ -20,8 +20,8 @@ func TestDetectTypeScriptWithTsconfig(t *testing.T) {
 	if result == nil {
 		t.Fatal("expected TypeScript to be detected")
 	}
-	if result.Confidence < 0.9 {
-		t.Errorf("expected confidence >= 0.9, got %f", result.Confidence)
+	if result.Confidence != 1.0 {
+		t.Errorf("expected confidence == 1.0, got %f", result.Confidence)
 	}
 }
 
@@ -72,7 +72,8 @@ func TestDetectJSNotTSWithPackageJSONNoTypescriptDep(t *testing.T) {
 
 func TestDetectPython(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]\nname = "myproject"`)
+	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]
+name = "myproject"`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -91,7 +92,9 @@ func TestDetectPython(t *testing.T) {
 
 func TestDetectGo(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/myapp\n\ngo 1.21`)
+	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/myapp
+
+go 1.21`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -110,7 +113,9 @@ func TestDetectGo(t *testing.T) {
 
 func TestDetectTerraform(t *testing.T) {
 	dir := t.TempDir()
-	mustWriteFile(t, filepath.Join(dir, "main.tf"), `terraform {\n  required_version = ">= 1.0"\n}`)
+	mustWriteFile(t, filepath.Join(dir, "main.tf"), `terraform {
+  required_version = ">= 1.0"
+}`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -127,7 +132,8 @@ func TestDetectTerraform(t *testing.T) {
 func TestDetectPolyglotRepo(t *testing.T) {
 	dir := t.TempDir()
 	mustWriteFile(t, filepath.Join(dir, "tsconfig.json"), `{}`)
-	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0\nrequests==2.31.0`)
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0
+requests==2.31.0`)
 
 	d := New(dir)
 	results, err := d.Detect()
@@ -163,7 +169,9 @@ func TestDetectEmptyDirectory(t *testing.T) {
 func TestDetectResultsSortedByConfidence(t *testing.T) {
 	dir := t.TempDir()
 	// Go has strong signals; requirements.txt alone is weaker for Python
-	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/app\n\ngo 1.21`)
+	mustWriteFile(t, filepath.Join(dir, "go.mod"), `module example.com/app
+
+go 1.21`)
 	mustWriteFile(t, filepath.Join(dir, "go.sum"), ``)
 	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `requests==2.31.0`)
 
@@ -194,6 +202,183 @@ func mustWriteFile(t *testing.T, path, content string) {
 	}
 	if err := os.WriteFile(path, []byte(content), 0644); err != nil {
 		t.Fatalf("write %s: %v", path, err)
+	}
+}
+
+func TestDetectMaxDepthRespected(t *testing.T) {
+	dir := t.TempDir()
+	// Create a .tf file at depth 4 (subdir/a/b/c/main.tf)
+	nested := filepath.Join(dir, "subdir", "a", "b", "c")
+	if err := os.MkdirAll(nested, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "main.tf"), []byte(""), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d := New(dir)
+	opts := DefaultDetectOptions() // MaxDepth: 3
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, r := range results {
+		if r.Stack == StackTerraform {
+			t.Errorf("Terraform should not be detected at depth 4 with MaxDepth 3, got confidence %.2f", r.Confidence)
+		}
+	}
+}
+
+func TestDetectMonoRepoBypassesMaxDepth(t *testing.T) {
+	dir := t.TempDir()
+	// Same deep nesting
+	nested := filepath.Join(dir, "subdir", "a", "b", "c")
+	if err := os.MkdirAll(nested, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(nested, "main.tf"), []byte(""), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MonoRepo = true // should bypass MaxDepth
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := false
+	for _, r := range results {
+		if r.Stack == StackTerraform {
+			found = true
+		}
+	}
+	if !found {
+		t.Error("Terraform should be detected at depth 4 when MonoRepo is true")
+	}
+}
+
+func TestDetectTypeScriptTsconfigPlusPackageJSON(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "tsconfig.json"), `{"compilerOptions":{}}`)
+	mustWriteFile(t, filepath.Join(dir, "package.json"), `{
+		"devDependencies": {
+			"typescript": "^5.0.0"
+		}
+	}`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackTypeScript)
+	if result == nil {
+		t.Fatal("expected TypeScript to be detected")
+	}
+	// tsconfig.json alone is 1.0; additional signals add 0.1 per signal, capped at 1.0
+	if result.Confidence < 1.0 {
+		t.Errorf("expected confidence == 1.0 for tsconfig.json + package.json with typescript dep, got %f", result.Confidence)
+	}
+}
+
+func TestDetectNvmrcOnlyBelowThreshold(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, ".nvmrc"), `18`)
+
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MinConfidence = 0.7
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatalf("DetectWithOptions() error: %v", err)
+	}
+
+	result := findStack(results, StackTypeScript)
+	if result != nil {
+		t.Errorf(".nvmrc alone (0.3) should not reach the 0.7 threshold, got confidence %f", result.Confidence)
+	}
+}
+
+func TestDetectMLFromRequirementsTxt(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `torch==2.0.0
+pandas==2.0.0
+numpy==1.24.0`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result == nil {
+		t.Fatal("expected ML to be detected from requirements.txt with torch and pandas")
+	}
+	if result.Confidence < 0.7 {
+		t.Errorf("expected ML confidence >= 0.7, got %f", result.Confidence)
+	}
+}
+
+func TestDetectMLNotFromPlainRequirementsTxt(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `flask==3.0.0
+requests==2.31.0`)
+
+	d := New(dir)
+	opts := DefaultDetectOptions()
+	opts.MinConfidence = 0.7
+	results, err := d.DetectWithOptions(opts)
+	if err != nil {
+		t.Fatalf("DetectWithOptions() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result != nil {
+		t.Errorf("ML should not be detected from plain requirements.txt without ML deps, got confidence %f", result.Confidence)
+	}
+}
+
+func TestDetectMLAndPythonPolyglot(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "pyproject.toml"), `[tool.poetry]
+name = "myml"`)
+	mustWriteFile(t, filepath.Join(dir, "requirements.txt"), `torch==2.0.0
+numpy==1.24.0`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	pyResult := findStack(results, StackPython)
+	mlResult := findStack(results, StackML)
+
+	if pyResult == nil {
+		t.Error("expected Python to be detected in ML polyglot repo")
+	}
+	if mlResult == nil {
+		t.Error("expected ML to be detected in ML polyglot repo")
+	}
+}
+
+func TestDetectMLFromIpynb(t *testing.T) {
+	dir := t.TempDir()
+	mustWriteFile(t, filepath.Join(dir, "analysis.ipynb"), `{"cells":[],"metadata":{},"nbformat":4}`)
+
+	d := New(dir)
+	results, err := d.Detect()
+	if err != nil {
+		t.Fatalf("Detect() error: %v", err)
+	}
+
+	result := findStack(results, StackML)
+	if result == nil {
+		t.Fatal("expected ML to be detected from .ipynb file")
+	}
+	if result.Confidence < 0.7 {
+		t.Errorf("expected ML confidence >= 0.7 from .ipynb, got %f", result.Confidence)
 	}
 }
 

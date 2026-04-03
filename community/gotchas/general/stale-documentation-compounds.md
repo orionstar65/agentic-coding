@@ -27,6 +27,7 @@ The compounding effect: each session required re-explaining the new pattern. The
 **Rule:** CLAUDE.md is a living document. Update it in the same commit as architectural changes. When you refactor a major pattern, update the rule that describes it before or during the PR — not after.
 
 Specifically:
+
 - Add the CLAUDE.md update to your PR checklist for any architectural change
 - Run `/sync-docs` after any significant refactor to catch drift you might have missed
 - When Claude suggests a pattern you've deprecated, don't just correct it in context — add the rule to CLAUDE.md so the correction persists

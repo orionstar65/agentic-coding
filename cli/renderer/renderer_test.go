@@ -212,6 +212,59 @@ func TestDryRunNeverWritesFiles(t *testing.T) {
 	}
 }
 
+func TestOpManaged_NewFile(t *testing.T) {
+	dir := t.TempDir()
+	// File does not exist — OpManaged should create it with managed markers.
+	r := newTestRenderer(t, dir)
+	result := r.ExecuteOperation(FileOperation{
+		Type:    OpManaged,
+		Path:    "install-hooks.sh",
+		Content: "managed content",
+	})
+
+	if result.Action != "created" {
+		t.Errorf("expected 'created' for new managed file, got %q", result.Action)
+	}
+
+	data, err := os.ReadFile(filepath.Join(dir, "install-hooks.sh"))
+	if err != nil {
+		t.Fatalf("file not created: %v", err)
+	}
+	text := string(data)
+	if !strings.Contains(text, "BEGIN AGENTIC-CODING MANAGED") {
+		t.Error("managed markers not present in new file")
+	}
+	if !strings.Contains(text, "managed content") {
+		t.Error("managed content not present in new file")
+	}
+}
+
+func TestOpInject_NonExistentFile(t *testing.T) {
+	dir := t.TempDir()
+	// Target file does not exist — OpInject should create it.
+	r := newTestRenderer(t, dir)
+	result := r.ExecuteOperation(FileOperation{
+		Type:    OpInject,
+		Path:    ".gitignore",
+		Content: ".claude/.initialized\n",
+	})
+
+	if result.Error != nil {
+		t.Fatalf("unexpected error: %v", result.Error)
+	}
+	if result.Action != "injected" {
+		t.Errorf("expected 'injected', got %q", result.Action)
+	}
+
+	data, err := os.ReadFile(filepath.Join(dir, ".gitignore"))
+	if err != nil {
+		t.Fatalf("file not created: %v", err)
+	}
+	if !strings.Contains(string(data), ".claude/.initialized") {
+		t.Error("injected content not present in newly created file")
+	}
+}
+
 func TestRenderTemplate(t *testing.T) {
 	dir := t.TempDir()
 	r := newTestRenderer(t, dir)
@@ -221,6 +274,7 @@ func TestRenderTemplate(t *testing.T) {
 		Stacks:      []string{"typescript", "python"},
 		Date:        "2026-04-02",
 		MonoRepo:    false,
+		Version:     "1.0.0",
 		CLIVersion:  "1.0.0",
 	}
 

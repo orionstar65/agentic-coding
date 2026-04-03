@@ -50,6 +50,14 @@ Don't run `/sync-docs` every session. It consumes context and produces noise whe
 
 If you're updating CLAUDE.md continuously (adding gotchas, updating architecture rules as they change), `/sync-docs` is a periodic backup check — not a primary maintenance mechanism.
 
+Run it from the Claude Code terminal or as a slash command:
+
+```
+/sync-docs
+```
+
+`/sync-docs` will print a summary of what it found before making any changes. Review that summary — don't just accept all suggestions automatically.
+
 ## Responding to sync-docs output
 
 When `/sync-docs` finds something:

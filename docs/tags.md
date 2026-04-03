@@ -1,3 +1,3 @@
 # Browse by Tag
 
-[TAGS]
+<!-- material/tags -->
