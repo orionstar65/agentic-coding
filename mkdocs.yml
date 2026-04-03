@@ -30,6 +30,7 @@ theme:
     - content.code.annotate
 
 plugins:
+  - meta
   - search
   - tags:
       tags_file: docs/tags.md

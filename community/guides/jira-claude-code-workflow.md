@@ -6,7 +6,7 @@ last_verified: 2026-04-02
 tags:
   - General
 content_type: guide
-maturity: draft
+maturity: reviewed
 description: "How to wire Jira tickets to Claude Code sessions for a complete pick-up-to-update workflow"
 ---
 
@@ -144,4 +144,118 @@ if [ -n "$TICKET" ]; then
     echo "additionalContext: Loading Jira ticket $TICKET..."
     # Use Atlassian MCP to fetch ticket details
 fi
+```
+
+## Full `load-jira-context.sh` implementation
+
+Here is the complete script to place at `.claude/scripts/load-jira-context.sh`:
+
+```bash
+#!/bin/bash
+# load-jira-context.sh — SessionStart hook: loads Jira ticket context into session
+# Requires: Atlassian MCP configured in .claude/settings.json
+# Usage: Called automatically by Claude Code SessionStart hook
+
+set -euo pipefail
+
+# Extract ticket ID from current branch name (e.g., feature/PROJ-123-description → PROJ-123)
+BRANCH=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+TICKET_ID=$(echo "$BRANCH" | grep -oE '[A-Z]+-[0-9]+' | head -1)
+
+if [ -z "$TICKET_ID" ]; then
+    exit 0  # No ticket ID found — silent exit, don't block session
+fi
+
+# Output additionalContext for Claude Code to inject into the session
+cat <<EOF
+additionalContext: |
+  ## Active Jira Ticket: ${TICKET_ID}
+
+  Branch: ${BRANCH}
+  
+  To load the full ticket context, run in this session:
+    "Fetch the Jira ticket ${TICKET_ID} using the Atlassian MCP and summarize the acceptance criteria."
+  
+  Then implement against those criteria. When done, update the ticket via MCP.
+EOF
+```
+
+> **What is `additionalContext`?**
+> When a Claude Code hook outputs a line beginning with `additionalContext:`, the Claude Code runtime injects that content into the session context at startup. The agent reads it as if it were part of the initial prompt. This is how `first-run.sh` and `load-jira-context.sh` surface project context without using any of the user's token budget.
+
+## Worked example
+
+Here is the complete flow from branch creation to ticket update.
+
+**1. Create a branch that encodes the ticket ID:**
+```bash
+git checkout -b feature/AC-4521-add-email-validation
+```
+
+**2. Start a Claude Code session.**
+
+The SessionStart hook fires `load-jira-context.sh`. Because the branch name contains `AC-4521`, the hook outputs an `additionalContext` block. Claude Code injects it into the session. Claude opens knowing the active ticket ID and the instruction to fetch the full ticket.
+
+**3. Claude fetches the ticket and reads acceptance criteria.**
+
+At the top of the session, Claude runs (or you prompt it to run):
+```
+Fetch the Jira ticket AC-4521 using the Atlassian MCP and summarize the acceptance criteria.
+```
+
+Claude retrieves the ticket description, ACs, and status from Jira via the Atlassian MCP and reads them into working context.
+
+**4. Claude implements against the ACs.**
+
+Each acceptance criterion becomes a verifiable target. Claude references them explicitly while writing code and tests:
+```
+Implementing AC 3: POST /users returns 422 if name is empty string or null...
+```
+
+**5. Session ends — Stop hook fires.**
+
+The Stop hook outputs a reminder:
+```
+Session complete. Update Jira ticket? Run: mcp__atlassian__update_issue
+```
+
+**6. You (or Claude) updates the ticket.**
+
+Before closing, prompt Claude:
+```
+Update Jira ticket AC-4521 with a summary of what was built this session.
+```
+
+Claude calls `mcp__atlassian__update_issue` with a structured comment.
+
+## Updating the Jira ticket at session end
+
+A good ticket update comment covers four things:
+
+**What was built.** Describe the implementation in one or two sentences — specific enough that another engineer can pick it up. Mention files changed, APIs added, or behaviors modified.
+
+**PR link.** Always include the pull request URL. This ties the ticket to the code review and makes it easy to find the changeset later.
+
+**AC status.** List which acceptance criteria were met this session and which (if any) were deferred. If all ACs are met, say so explicitly — this makes closing the ticket unambiguous.
+
+**Open items.** Note anything incomplete, any edge cases that were not addressed, or any follow-up tickets that should be created.
+
+Example comment structure:
+```
+## Session summary — 2026-04-02
+
+**Built:** Added email and name validation to POST /users. Returns 422 with structured error body
+for missing email, invalid email format, empty name, and null name. Validation logic lives in
+src/users/validation.ts. Integration tests added in test/users/validation.test.ts.
+
+**PR:** https://github.com/pryon/your-repo/pull/412
+
+**AC status:**
+- ✅ POST /users returns 422 if email field is missing
+- ✅ POST /users returns 422 if email is not valid format
+- ✅ POST /users returns 422 if name is empty string or null
+- ✅ Each 422 response includes { "error": "validation_error", "fields": [...] }
+- ✅ All cases have integration tests
+
+**Open items:** None. Ready for review and close.
 ```
