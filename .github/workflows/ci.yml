@@ -19,6 +19,18 @@ jobs:
       - name: Validate community content frontmatter
         run: python scripts/validate-frontmatter.py community/**/*.md
 
+  validate-content:
+    name: Validate content structure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyyaml
+      - name: Validate content structure (required sections, code blocks)
+        run: python scripts/validate-content.py community/**/*.md
+
   lint-markdown:
     name: Lint markdown
     runs-on: ubuntu-latest

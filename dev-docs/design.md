@@ -1,0 +1,163 @@
+# Design Document: pryon/agentic-coding
+
+A letter to the next maintainer — human or AI. This captures the decisions, constraints, and reasoning behind this repo that aren't derivable from reading the code or docs alone.
+
+If you're an AI agent working in this repo: read this before making structural changes, adding new content types, or modifying the CLI. Rules are in CLAUDE.md; the "why" is here.
+
+---
+
+## What this repo is and isn't
+
+**Is:** The low-friction on-ramp and community knowledge base for Pryon's agentic coding initiative. Two audiences:
+
+1. Engineers who want to make their repo AI-ready with one command (`agentic-coding init`)
+2. Practitioners who want to share discoveries without the overhead of packaging formal plugins
+
+**Is not:** A plugin marketplace (that's `pryon/claude-shared`). A place for Pryon product-specific configs. A general AI/ML documentation site.
+
+**The graduation model:** Community content starts here as `draft`. When validated across 3+ repos by 2+ people, it graduates to `pryon/claude-shared` via a promotion proposal. This separation is deliberate — it keeps the barrier to contribution low while maintaining quality signals for shared infrastructure.
+
+---
+
+## Key decisions with rationale
+
+### Go binary for the CLI (not bash)
+
+A curl-pipe-bash installer that then runs more bash has portability problems: shebang differences, array syntax inconsistencies between bash versions, PATH issues on Windows via WSL. Go compiles to a universal static binary. Claude Code writes the Go; GoReleaser handles cross-compilation. The tradeoff is build complexity, which GoReleaser abstracts.
+
+Why not Python: requires Python to be installed and version-compatible. Why not Node: same problem. The target is "runs on any developer machine without prerequisites" — Go is the only reasonable answer.
+
+### Cursor migration is best-effort (not automated)
+
+`.cursorrules` files are free-form text with no schema. Automated conversion would require parsing natural language rules and mapping them to CLAUDE.md structure — that's fragile and unpredictable. The CLI detects `.cursorrules`, prints a migration message, and links to `docs/cursor-migration.md`. Guided human migration produces better results than an automated one that silently drops nuance.
+
+### All four stack templates in v1.0 (TS/Python/Go/Terraform)
+
+The temptation to defer "lower-priority" stacks until v1.x was explicitly rejected. A repo that bootstraps TypeScript well but leaves Python engineers without guidance creates first-class and second-class participants. All four stacks ship together. ML was added as a fifth stack based on Pryon's needs.
+
+### Maturity labels are exactly five values
+
+`draft → reviewed → proven → graduated → archived`. No additions without a schema change, a CI update, and a discussion. The labels exist to set reader expectations, not to track workflow state. Five labels covers the full lifecycle. More labels add cognitive load without adding signal.
+
+### Community content graduation requires a promotion proposal
+
+Do not shortcut this by adding unvetted content to `pryon/claude-shared`. The graduation path exists because something that works in one repo may not work in others, and `claude-shared` content is presented as validated. The proposal process (`github.com/pryon/claude-shared` → promotion-proposal.yml) ensures a champion has done the cross-repo validation.
+
+---
+
+## Voice and editorial standard
+
+The target voice: a respected senior engineer writing a design review, not a press release or onboarding slide deck.
+
+**What this means in practice:**
+
+- Cite the evidence including the unflattering parts. The METR study (AI tools can slow experienced developers on unfamiliar tasks by ~19%) belongs in the docs alongside the Bain findings (10–15% org-wide gains). Intellectual honesty builds trust; cherry-picking evidence destroys it.
+- Make concrete claims, not vague ones. "This improves productivity" is not a claim. "The correction loop means each session starts with fewer re-explanations of known constraints — the compounding effect is measurable over months" is.
+- Don't editorialize what engineers should feel. "You'll find this paradigm shift liberating" is presumptuous. "Most engineers report fewer context-switching interruptions after the first month" is a claim that can be evaluated.
+
+**Anti-patterns to catch in review:**
+
+| Vague/hyped | Direct/honest |
+|---|---|
+| "Supercharge your development" | "Reduce re-explanation overhead across sessions" |
+| "Unlock the full potential of AI" | "Get consistent output by documenting constraints Claude can't infer from code" |
+| "This powerful paradigm shift" | "This approach — when the correction loop runs consistently — compounds over months" |
+| "Seamlessly integrate AI into your workflow" | "The setup takes 20 minutes; the behavioral shift takes 2–4 weeks" |
+
+The philosophy doc (`docs/philosophy.md`) is the best reference for the right voice in practice.
+
+---
+
+## CLI architectural specification
+
+For the full spec, the master prompt is at `.claude/master-prompt-agentic-coding.md` (not committed; accessible to the original author). This section captures the non-obvious constraints.
+
+### Signal confidence scoring
+
+Every stack detection signal has a confidence weight. Signals combine:
+
+| Stack | Signal | Confidence |
+|---|---|---|
+| TypeScript | `tsconfig.json` | 1.0 |
+| TypeScript | `package.json` + `typescript` in deps | 0.8 |
+| TypeScript | `.nvmrc` | 0.3 |
+| Python | `pyproject.toml` or `setup.py` | 1.0 |
+| Python | `requirements.txt` or `Pipfile` | 0.8 |
+| Go | `go.mod` | 1.0 |
+| Go | `go.sum` | 0.8 |
+| Terraform | `*.tf` files | 1.0 |
+| Terraform | `.terraform.lock.hcl` | 0.8 |
+| ML | `*.ipynb` notebooks | 1.0 |
+| ML | `requirements.txt` with torch/tensorflow/pandas | 0.8 |
+
+`MinConfidence = 0.7`. All stacks above threshold are reported, sorted descending. A monorepo may have multiple stacks above threshold — that's expected and correct.
+
+**Do not change weights without testing polyglot detection.** A repo with `package.json` (no TypeScript) + `go.mod` is a JS+Go polyglot, not a TypeScript repo.
+
+### File operation decision tree
+
+- User will customize this file after init → `OpCreate` (write once, never overwrite)
+- CLI owns this section, must survive upgrade → `OpManaged` (BEGIN/END markers)
+- File needs additive entries (not replacement) → `OpInject` (sentinel-based, idempotent)
+
+Files managed by `OpManaged`: `install-hooks.sh` (the managed section between markers). Files managed by `OpCreate`: `CLAUDE.md`, `AI_GUIDELINES.md`, slash command templates. Files managed by `OpInject`: `.gitignore` entries.
+
+### Idempotency test pattern
+
+Every new file operation needs a test that runs `init` twice and asserts no diff:
+
+```go
+// In renderer_test.go
+func TestOpCreate_Idempotent(t *testing.T) {
+    dir := t.TempDir()
+    // First run
+    require.NoError(t, r.ExecuteAll(ops, dir))
+    contents1, _ := os.ReadFile(filepath.Join(dir, "target.md"))
+    // Second run
+    require.NoError(t, r.ExecuteAll(ops, dir))
+    contents2, _ := os.ReadFile(filepath.Join(dir, "target.md"))
+    require.Equal(t, contents1, contents2)
+}
+```
+
+---
+
+## Community content quality bar
+
+### Gotchas
+
+**Good gotcha:** Real failure → specific observable behavior → named mechanism → imperative rule specific enough for CLAUDE.md.
+
+Example of the right level of specificity: `community/gotchas/general/stale-documentation-compounds.md`. Read it before deciding whether your gotcha meets the bar.
+
+**Bad gotcha:** "Claude sometimes gets confused about X." That's an observation. The mechanism is missing (why does it produce this output?). The rule is missing (what should Claude do instead?).
+
+**The rule test:** Take the "Rule" section and paste it into a CLAUDE.md. Would it change Claude's behavior on the next session? If not, the rule isn't specific enough.
+
+### Tips
+
+**Good tip:** Actionable behavior change + at least one concrete example. A before/after, a command to run, a prompt pattern that works.
+
+**Bad tip:** "Give Claude more context." True but not actionable. More context how? What kind? What does it change?
+
+**The test:** Could an engineer implement this tip in 5 minutes from what you've written, without having to make any interpretive decisions?
+
+### Guides
+
+**Hard requirement:** The author must have run the described workflow. Not "I think this would work" — "I did this on [repo type] and here's what happened, including the parts that didn't go as expected."
+
+Guides submitted without practitioner experience should have `maturity: draft` and a note in the PR that it needs real-world testing before advancement.
+
+---
+
+## Research foundation
+
+This repo was built from several research sessions. The reports are not committed (they're in `.claude/`) but are listed here so future maintainers know what informed the design:
+
+- **`report-paradigm-onboarding.md`** — paradigm messaging, first-contact experience, documentation culture shift, anti-patterns (mandate trap, champion burnout, two-speed org, metrics theater). Source for: philosophy.md, getting-started.md, FAQ, anti-patterns.md, demo-day-guide.md.
+- **`report-bootstrap-contributions.md`** — bootstrap CLI spec, stack detection design, template architecture, contribution model, graduation path, MkDocs config. The primary technical reference.
+- **`report-starter-pack.md`** — three-tier architecture, CE plugin evaluation ("Beliefs to let go"), Beads evaluation, Jira integration pattern. Source for: philosophy.md CE framing, Jira workflow guide.
+- **`report-metrics.md`** — evidence base (METR, Bain, DORA, Anthropic internal), anti-metrics blacklist. Source for: research-and-evidence.md community resource.
+- **`security-posture.md`** — threat model, hook patterns, MCP allowlist. Source for: hook templates, security tips.
+- **`completeness-manifest.md`** — exhaustive AC-* checklist used during build. The original acceptance criteria for every file in this repo.
+- **`connectors-reference-files/`** — the Connectors monorepo's AGENTIC_CODING.md, CLAUDE.md, install-hooks.js, first-run.sh, pre-commit-check.sh. Inspiration for the patterns this CLI generalizes. Do not port Connectors-specific content (SharePoint, UCP, GrantType) — only the architectural patterns.

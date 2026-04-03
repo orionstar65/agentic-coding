@@ -12,6 +12,11 @@ description: ""
 
 # Title
 
+<!-- REQUIRED: This guide must describe a workflow you have actually run on
+     a real codebase — not a workflow you think would work. If you haven't
+     done it, submit with maturity: draft and note "needs practitioner
+     verification" so a reviewer knows to test it before advancing maturity. -->
+
 One-sentence description of what this guide teaches and who it's for.
 
 ## Prerequisites

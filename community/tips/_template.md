@@ -20,7 +20,21 @@ What scenario does this address? What did Claude do wrong, or what pattern do en
 
 ## The fix
 
-The specific technique, command, or configuration that resolves it.
+<!-- REQUIRED: Include at least one concrete example — a command to run,
+     a code snippet showing before/after, or a CLAUDE.md rule to add.
+     A tip without a concrete example is an observation, not a tip.
+
+     Bad:  "Add more context to your prompts."
+     Good: "Add a session goal line at the start of complex sessions:
+
+            Session goal: implement the user notification service
+            per the spec in docs/notifications.md. Focus on the
+            webhook delivery logic first; the retry queue is out of scope.
+
+            This scopes Claude's attention and reduces context drift on
+            sessions longer than 30 minutes." -->
+
+The specific technique, command, or configuration that resolves it. Include a concrete example.
 
 ## CLAUDE.md rule
 
