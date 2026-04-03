@@ -9,9 +9,11 @@ Contributions to `pryon/agentic-coding` come in several forms. Most contribution
 A tip is a short, specific technique — one problem, one solution, one CLAUDE.md rule. It lives in `community/tips/<stack>/`.
 
 1. Copy the template:
+
    ```bash
    cp community/tips/_template.md community/tips/<stack>/your-tip-name.md
    ```
+
 2. Fill in the frontmatter and write the tip. Required fields: `title`, `author`, `date`, `last_verified`, `tags`, `content_type: tip`, `maturity: draft`, `description`.
 3. Open a PR using the [tip PR template](.github/PULL_REQUEST_TEMPLATE/tip.md).
 4. CI validates the frontmatter automatically. Fix any failures.
@@ -80,6 +82,7 @@ To promote content to a higher maturity level, open a PR that updates the `matur
 ## Stack template contributions
 
 Adding support for a new stack (e.g., Ruby, Rust, Java) requires changes to:
+
 1. `cli/detector/signals.go` — Add detection signals
 2. `cli/cmd/init.go` — Add stack-specific template operations
 3. `templates/<stack>/` — Add template files

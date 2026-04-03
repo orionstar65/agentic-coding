@@ -21,6 +21,7 @@ The mechanism: when demos happen weekly, engineers plan their week with demos in
 **Format:** Real terminal. Real code. Real work from this week. No slides. No selling.
 
 **Rules:**
+
 - No demo shaming. "Nothing to show this week" is always fine. Never single anyone out.
 - No "this is how it should be done." Curiosity only. If you have a better approach, share it as a question: "Have you tried X?" — not as a correction.
 - No polished presentations. The more informal, the better. Unpolished demos signal that the bar is accessible.

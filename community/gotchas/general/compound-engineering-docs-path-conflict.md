@@ -108,6 +108,7 @@ rmdir docs/brainstorms docs/plans 2>/dev/null || true
 ## The key discovery
 
 `compound-engineering.local.md` is the most important thing to know about. It's the CE-native mechanism for per-project configuration — not just for path overrides but also for:
+
 - Selecting which review agents run for `/ce:review`
 - Providing repo context to reviewers (e.g., "this is not a Rails app")
 - Any other per-project customization the CE plugin supports

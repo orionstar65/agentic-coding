@@ -44,11 +44,13 @@ The `as unknown as T` cast is intentional. You're creating a test double that sa
 ## When this is fine vs when it's risky
 
 **Fine:**
+
 - Unit tests of a single function/class that uses a subset of the library API
 - Tests where you control the code path and know exactly which methods get called
 - When the alternative is an unmaintainable 50-line mock object
 
 **Risky:**
+
 - Integration-level tests where the code path can vary
 - When the library has side effects that affect test correctness
 - When you're testing the interaction between your code and the library (rather than the logic that uses the library)

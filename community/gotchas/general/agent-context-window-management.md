@@ -21,6 +21,7 @@ The symptom that made it obvious: Claude said something clearly incorrect about 
 **Root cause:** Context window saturation. Loading Compound Engineering (~36,000 tokens), Superpowers (~2,000 tokens), Beads (~1,500 tokens), and Context7 (variable, but significant on library lookups) consumes a substantial portion of the context window before any project content loads.
 
 In a Claude 200K context window:
+
 - Compound Engineering: ~36,000 tokens (18% of window)
 - Superpowers: ~2,000 tokens (1%)
 - Beads: ~1,500 tokens (0.75%)

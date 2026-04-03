@@ -17,7 +17,7 @@ description: ""
      Your annotation — who it's for, what you get from it, what it misses —
      is what makes it worth including in the community knowledge base. -->
 
-**Link:** [Resource title](URL)
+**Link:** Resource title — https://example.com (replace with the actual URL)
 
 ## Why this is worth reading
 

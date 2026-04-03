@@ -37,6 +37,7 @@ The loop closes in minutes, not months. This creates a fundamentally different p
 Think of the last time Claude got something wrong in your codebase. What constraint was it missing?
 
 Write it as a CLAUDE.md rule right now:
+
 1. Open CLAUDE.md
 2. Find or create an "Architecture Rules" section
 3. Add the rule in imperative form and commit

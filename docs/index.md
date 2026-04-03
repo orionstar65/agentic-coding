@@ -70,6 +70,7 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full guide.
 This repo is the low-friction on-ramp. For structured plugins, shared CLAUDE.md conventions, and validated tools, see **pryon/claude-shared**.
 
 Ready for plugins? Run:
+
 ```bash
 claude marketplace add github:pryon/claude-shared
 claude plugins install pryon-baseline

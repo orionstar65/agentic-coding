@@ -17,6 +17,7 @@ Most CLAUDE.md files fail quietly. They contain accurate descriptions of the pro
 ## The directive vs informational distinction
 
 **Informational CLAUDE.md** (doesn't change behavior):
+
 ```markdown
 The project uses TypeScript with ESM modules.
 We have a service layer and a handler layer.
@@ -24,6 +25,7 @@ Database queries go through the repository layer.
 ```
 
 **Directive CLAUDE.md** (changes behavior):
+
 ```markdown
 Always use ES module imports (`import`/`export`). Never use `require()` or `module.exports`.
 All business logic belongs in the service layer (src/services/). Handlers (src/handlers/) call services; they never contain business logic.

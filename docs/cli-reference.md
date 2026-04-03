@@ -21,21 +21,25 @@ Global Flags:
 ## Installation
 
 **Via install script (recommended):**
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pryon/agentic-coding/main/install.sh | bash
 ```
 
 **Via Homebrew:**
+
 ```bash
 brew install pryon/tap/agentic-coding
 ```
 
 **Via Go:**
+
 ```bash
 go install github.com/pryon/agentic-coding/cli@latest
 ```
 
 Verify installation:
+
 ```bash
 agentic-coding --version
 ```
@@ -127,7 +131,7 @@ Note: --stack and --force do not apply to upgrade. Stack selection and file over
 behavior are not relevant to managed region updates.
 ```
 
-### What it does
+### What upgrade does
 
 Reads `.agentic-coding.json` and compares the version that initialized the repo against the current CLI version. Updates only files marked as `managed` (content between `# BEGIN AGENTIC-CODING MANAGED` and `# END AGENTIC-CODING MANAGED` markers). Writes the updated manifest only after all file operations succeed.
 
@@ -135,7 +139,7 @@ Reads `.agentic-coding.json` and compares the version that initialized the repo 
 
 **Managed files:** `install-hooks.sh`, `first-run.sh`. Your customizations outside the managed markers are preserved.
 
-### Example output
+### Example upgrade output
 
 ```
 Current setup: version 1.0.0 (CLI version 1.0.0)

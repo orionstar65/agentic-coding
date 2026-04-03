@@ -19,6 +19,7 @@ Neither model is universally better. They're different tools for different workf
 Cursor's `.cursorrules` file and Claude Code's `CLAUDE.md` file serve the same fundamental purpose: giving the AI context about your project's constraints, conventions, and preferences. The content that belongs in one generally belongs in the other.
 
 **Transfers directly:**
+
 - Project description (what this is, what it does)
 - Architecture rules ("this project follows X pattern", "we use library Y for Z")
 - Naming conventions
@@ -40,9 +41,11 @@ The difference matters because Claude Code reads CLAUDE.md as instructions, not 
 `agentic-coding init` detects `.cursorrules` and gives you migration guidance automatically. If you want to do it manually:
 
 1. **Run the bootstrap CLI:**
+
    ```bash
    agentic-coding init
    ```
+
    This creates a starter `CLAUDE.md` and the supporting files. It won't modify or delete `.cursorrules`.
 
 2. **Open both files side by side.** Read through `.cursorrules` section by section.

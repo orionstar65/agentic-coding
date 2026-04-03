@@ -31,6 +31,7 @@ Done. In every future session, Claude starts with that constraint already known.
 A correction in session: "No, don't use `http.DefaultClient`. Create an `http.Client` with an explicit timeout."
 
 Translated to a rule in AI_GUIDELINES.md:
+
 ```
 ### Always set explicit HTTP client timeouts
 
@@ -55,11 +56,13 @@ In a session, Claude can drift from a correction you made earlier as context fil
 ## When the loop is working
 
 Signs the correction loop is working:
+
 - Your AI_GUIDELINES.md has more than 5 entries after a month of real usage
 - You can't remember the last time Claude made the same mistake twice
 - When a new engineer runs `/onboard`, the gotcha list reads like a useful orientation
 
 Signs it isn't working:
+
 - You find yourself saying "Claude, I told you about this last session" more than once a week
 - Your AI_GUIDELINES.md looks the same as when `agentic-coding init` created it
 - The same architectural mistake appears in multiple PRs

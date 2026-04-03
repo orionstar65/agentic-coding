@@ -27,6 +27,7 @@ Jira ticket → [SessionStart hook] → Claude reads ticket → implements → [
 When you start a session, the SessionStart hook can inject the current Jira ticket details into Claude's context using the Atlassian MCP.
 
 In `.claude/settings.json`:
+
 ```json
 {
   "hooks": {
@@ -54,6 +55,7 @@ Claude has the ticket description, acceptance criteria, and current status in co
 **3. Stop hook prompts for ticket update**
 
 When the session ends:
+
 ```json
 {
   "hooks": {
@@ -78,6 +80,7 @@ Or more aggressively, use the Atlassian MCP directly to update the ticket status
 Most Jira tickets are written for human engineers. Agent-ready tickets require three things:
 
 **Explicit acceptance criteria.** Not "the feature should work correctly" — specific, verifiable conditions:
+
 ```
 Acceptance Criteria:
 - POST /users returns 422 if email field is missing
@@ -100,6 +103,7 @@ Use the official Atlassian Rovo MCP for Jira and Confluence access.
 OAuth sessions time out after 1-4 hours, which means your SessionStart hook will fail partway through a work session. API token authentication persists indefinitely.
 
 Setup:
+
 1. Generate an Atlassian API token at id.atlassian.com/manage-profile/security/api-tokens
 2. Configure the MCP with your API token (not your password)
 3. Add to `.mcp.json` in your repository (see `mcp-configs/atlassian.json` in pryon/claude-shared)
@@ -111,10 +115,12 @@ Setup:
 For complex features that span multiple sessions — features with sub-tasks, dependencies between pieces of work, or work that needs to pause and resume — Beads adds structure that plain Jira + Claude doesn't provide.
 
 The pattern:
+
 - Jira ticket = the business requirement
 - Beads issues = the execution plan for Claude to work through
 
 Create a Beads issue that mirrors the Jira ticket but broken into implementation tasks:
+
 ```bash
 bd create --title "Add user input validation" --description "POST /users validation, 422 responses, tests"
 bd create --title "Validation: email format check" --parent agentic-coding-xxx
@@ -188,6 +194,7 @@ EOF
 Here is the complete flow from branch creation to ticket update.
 
 **1. Create a branch that encodes the ticket ID:**
+
 ```bash
 git checkout -b feature/AC-4521-add-email-validation
 ```
@@ -199,6 +206,7 @@ The SessionStart hook fires `load-jira-context.sh`. Because the branch name cont
 **3. Claude fetches the ticket and reads acceptance criteria.**
 
 At the top of the session, Claude runs (or you prompt it to run):
+
 ```
 Fetch the Jira ticket AC-4521 using the Atlassian MCP and summarize the acceptance criteria.
 ```
@@ -208,6 +216,7 @@ Claude retrieves the ticket description, ACs, and status from Jira via the Atlas
 **4. Claude implements against the ACs.**
 
 Each acceptance criterion becomes a verifiable target. Claude references them explicitly while writing code and tests:
+
 ```
 Implementing AC 3: POST /users returns 422 if name is empty string or null...
 ```
@@ -215,6 +224,7 @@ Implementing AC 3: POST /users returns 422 if name is empty string or null...
 **5. Session ends — Stop hook fires.**
 
 The Stop hook outputs a reminder:
+
 ```
 Session complete. Update Jira ticket? Run: mcp__atlassian__update_issue
 ```
@@ -222,6 +232,7 @@ Session complete. Update Jira ticket? Run: mcp__atlassian__update_issue
 **6. You (or Claude) updates the ticket.**
 
 Before closing, prompt Claude:
+
 ```
 Update Jira ticket AC-4521 with a summary of what was built this session.
 ```
@@ -241,6 +252,7 @@ A good ticket update comment covers four things:
 **Open items.** Note anything incomplete, any edge cases that were not addressed, or any follow-up tickets that should be created.
 
 Example comment structure:
+
 ```
 ## Session summary — 2026-04-02
 

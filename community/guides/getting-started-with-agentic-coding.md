@@ -37,6 +37,7 @@ This creates `CLAUDE.md`, `docs/AI_GUIDELINES.md`, and `.claude/commands/` with 
 Open CLAUDE.md and fill in the Project Overview section with 2-4 sentences about what this project does. This is the single most important thing you can do before starting.
 
 You don't need perfect architecture rules yet. Start with what you know:
+
 - What is this project? (2 sentences)
 - What's the most important architectural constraint? (1 rule)
 - What pattern do people typically get wrong? (1 rule)
@@ -56,6 +57,7 @@ Pick a real task. Scope it to something you could complete in 30 minutes manuall
 Claude will get some things right. It will probably get some things wrong.
 
 When it gets something wrong:
+
 1. Correct it in context: "That's not right because [reason]. Do [alternative] instead."
 2. After the session: add that constraint to CLAUDE.md or AI_GUIDELINES.md.
 
@@ -76,6 +78,7 @@ This takes 5 minutes. It's the most important 5 minutes of the session.
 ## Days 2-3: Build the loop
 
 Repeat the pattern:
+
 - Start with `/onboard` or just describe the task
 - Do real work
 - End with documentation updates if anything needed correction
@@ -83,11 +86,13 @@ Repeat the pattern:
 By day three, you should have at least 3 gotcha entries and at least 5 CLAUDE.md architecture rules.
 
 **Signs the loop is working:**
+
 - Claude makes fewer corrections in day 3 than day 1
 - You find yourself writing "Claude doesn't know that..." less
 - The session starts feeling more like delegation than direction
 
 **Signs it isn't working:**
+
 - You're still correcting the same things you corrected on day 1
 - Claude is making mistakes that aren't in AI_GUIDELINES.md
 - You haven't updated CLAUDE.md or AI_GUIDELINES.md since init
@@ -101,6 +106,7 @@ Push the scope of what you delegate. Instead of "add input validation," try "imp
 This is where you'll discover the limits of what's in CLAUDE.md. Claude will make decisions you didn't anticipate — some correct, some not. Review the full output carefully before accepting it.
 
 Review questions:
+
 - Does this match my intent?
 - Are the tests actually testing the right things?
 - Is there anything here that violates a constraint not in CLAUDE.md?

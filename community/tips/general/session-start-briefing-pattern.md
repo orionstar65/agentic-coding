@@ -56,6 +56,7 @@ EOF
 `.claude/.initialized` is created after the briefing runs. It's project-relative (not user-relative), so each developer gets the briefing when they first work in a cloned repo.
 
 Add it to `.gitignore` so it doesn't clutter the repo:
+
 ```
 .claude/.initialized
 ```
@@ -104,6 +105,6 @@ The `2>/dev/null || true` ensures the session starts even if the script errors.
 
 ## When to update the briefing
 
-Update `first-run.sh` when there's something every new developer working in this repo should know immediately — onboarding priorities that change, major architecture shifts, current work context. 
+Update `first-run.sh` when there's something every new developer working in this repo should know immediately — onboarding priorities that change, major architecture shifts, current work context.
 
 If you want to re-run the briefing for yourself (after a long absence, major refactor), delete `.claude/.initialized` and start a new session.

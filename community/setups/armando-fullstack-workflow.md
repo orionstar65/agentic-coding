@@ -27,22 +27,26 @@ A personal setup for fullstack TypeScript (frontend) + Go (backend) development.
 Not every session needs every plugin. Context budget is real.
 
 **Planning/Design session:**
+
 - CE (brainstorming first, always)
 - No Beads, no Context7
 - Goal: a written plan or spec, not code
 
 **Implementation session:**
+
 - CE + Superpowers (TDD workflow)
 - Add Beads if this is session 2+ on a multi-session feature
 - Add Context7 if implementing against a library I haven't used recently
 - Goal: working, tested code with CLAUDE.md updated
 
 **Research session:**
+
 - CE + Context7
 - No Beads
 - Goal: understanding a library/technology, not shipping code
 
 **Quick fix / single-task session:**
+
 - Just CLAUDE.md — no plugins
 - Goal: fix the thing, update docs if a gotcha emerged, done
 

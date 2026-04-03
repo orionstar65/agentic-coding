@@ -32,7 +32,7 @@ Build champion rotation planning from the start. The goal is not to burn one per
 
 When early adopter teams race ahead — building sophisticated CLAUDE.md files, custom slash commands, shared prompt libraries — and the rest of the org watches from a distance, what gets created is comparison pressure. The early adopters are visibly more productive. The late adopters feel they're falling behind. The dynamic this creates is anxiety, not inspiration.
 
-DORA explicitly warns against using their metrics for team-by-team performance comparison. The principle extends: never compare teams publicly on AI adoption metrics. Never present "team A is at 80% usage, team B is at 30%" in an all-hands as if usage percentage is a meaningful outcome metric. 
+DORA explicitly warns against using their metrics for team-by-team performance comparison. The principle extends: never compare teams publicly on AI adoption metrics. Never present "team A is at 80% usage, team B is at 30%" in an all-hands as if usage percentage is a meaningful outcome metric.
 
 Different teams will benefit at different rates, for legitimate reasons. A team maintaining a fifteen-year-old Java monolith has a harder initial setup than a team on a new Python service. A team doing heavy algorithm work gets different value than a team doing integration work. Normalizing different trajectories isn't weakness — it's accuracy.
 

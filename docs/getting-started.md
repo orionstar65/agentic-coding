@@ -25,6 +25,7 @@ agentic-coding init
 ```
 
 This creates:
+
 - `CLAUDE.md` — the project context file Claude reads at every session start
 - `docs/AI_GUIDELINES.md` — architecture notes and gotcha entries
 - `.claude/commands/onboard.md` — the `/onboard` slash command
@@ -126,6 +127,7 @@ agentic-coding init
 The difference is what to focus on.
 
 **The most important artifact is your CLAUDE.md.** More than any specific technique, the quality of your CLAUDE.md determines the quality of your sessions. It should describe:
+
 - What this project or script does
 - What the output should look like
 - Any constraints or requirements that aren't obvious from the code

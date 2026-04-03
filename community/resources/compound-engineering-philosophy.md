@@ -51,6 +51,7 @@ The CE plugin consumes ~36,000 tokens at load — roughly 18% of the context win
 The multi-agent parallel review capability (up to 14 specialized reviewers on a single PR) is genuinely valuable for complex changes. Anthropic's own code-review plugin offers similar capability with lower overhead.
 
 **Recommendation:**
+
 - Read the philosophy document — it's the most important thing CE contributes
 - Install the plugin if you want the multi-agent review and can budget the token cost
 - Extract the Compound pattern (codify learnings into persistent files) as a CLAUDE.md convention regardless of plugin adoption

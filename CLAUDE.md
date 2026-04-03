@@ -17,6 +17,7 @@ This repo ships a Go CLI (`agentic-coding init` / `agentic-coding upgrade`) and 
 Build: `go build ./cli/...`. Test: `go test ./cli/...`.
 
 Key packages:
+
 - `cli/cmd/` — Cobra commands (`init.go`, `upgrade.go`)
 - `cli/detector/` — Stack detection with confidence scoring (MinConfidence = 0.7)
 - `cli/renderer/` — Template rendering: OpCreate, OpInject (sentinel), OpManaged (BEGIN/END markers)
@@ -31,6 +32,7 @@ Templates use `text/template` with `missingkey=error`. The `RenderContext` struc
 **`dev-docs/` is for AI/development process artifacts** — brainstorms, plans, RFCs, retrospectives.
 
 When using Compound Engineering commands (`/ce:brainstorm`, `/ce:plan`, `/ce:work`):
+
 - Write brainstorms to `dev-docs/brainstorms/YYYY-MM-DD-<topic>-brainstorm.md`
 - Write plans to `dev-docs/plans/YYYY-MM-DD-<type>-<name>-plan.md`
 - Create `dev-docs/brainstorms/` or `dev-docs/plans/` if they don't exist
@@ -60,6 +62,7 @@ All prose in this repo — `docs/`, community content, PR descriptions — must 
 - **Not hype:** earned confidence only. "This works because [specific reason]" — not "This powerful technique unlocks AI's full potential."
 
 Anti-patterns:
+
 - ❌ "Claude Code supercharges your productivity"
 - ❌ "This powerful technique unlocks the full potential of AI-assisted development"
 - ✅ "The correction loop compounds: three minutes of documentation prevents re-explanation in every future session."
@@ -72,10 +75,12 @@ For the right voice applied to a real gotcha, see `community/gotchas/general/sta
 These decisions are settled. Do not change them without opening a discussion:
 
 **Confidence thresholds (`cli/detector/signals.go`):**
+
 - `MinConfidence = 0.7` — stacks below this are not reported. Do not lower without understanding polyglot detection.
 - Signal weights are spec-defined. Do not change a weight without understanding combinatorial effects on polyglot repos (e.g., `package.json` with no TypeScript + `go.mod` must not score as TypeScript). Full weight table: see `dev-docs/design.md`.
 
 **File operations (`cli/renderer/renderer.go`):**
+
 - `OpCreate` — write only if file is absent. For user-owned files (CLAUDE.md, AI_GUIDELINES.md).
 - `OpInject` — sentinel-based append, idempotent. For additive changes (.gitignore entries).
 - `OpManaged` — replace content between `BEGIN/END` markers. For CLI-owned sections that must be upgradeable.
@@ -92,6 +97,7 @@ These decisions are settled. Do not change them without opening a discussion:
 **`pryon/claude-shared`**: the structured plugin marketplace — packaged plugins, integrations, configurations. Content graduates from here to claude-shared when proven across 3+ repos.
 
 **What does NOT belong here:**
+
 - Pryon product-specific configurations (goes in the product repo's own CLAUDE.md)
 - Hypothetical gotchas ("what if you ran X") — gotchas must come from real failures
 - Content that only applies to one repo or one engineer's environment
