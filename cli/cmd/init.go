@@ -14,6 +14,21 @@ import (
 	"github.com/spf13/cobra"
 )
 
+var embeddedTemplates fs.FS
+
+// SetTemplateFS is called from main to inject the embedded template filesystem.
+func SetTemplateFS(f fs.FS) {
+	embeddedTemplates = f
+}
+
+func loadTemplate(name string) string {
+	data, err := fs.ReadFile(embeddedTemplates, "templates/"+name)
+	if err != nil {
+		panic("missing embedded template: " + name + ": " + err.Error())
+	}
+	return string(data)
+}
+
 var initCmd = &cobra.Command{
 	Use:   "init",
 	Short: "Bootstrap a repository for agentic coding",
@@ -91,7 +106,7 @@ func runInit(cmd *cobra.Command, args []string) error {
 	}
 
 	ctx := renderer.NewRenderContext(cwd, stackNames, flagMonoRepo, version)
-	r := renderer.New(fs.FS(nil), cwd, os.Stdout)
+	r := renderer.New(embeddedTemplates, cwd, os.Stdout)
 	r.DryRun = flagDryRun
 	r.Force = flagForce
 	r.Verbose = flagVerbose
@@ -178,43 +193,42 @@ func buildOperations(stacks []detector.Stack, targetDir string) ([]renderer.File
 }
 
 // baseOperations returns operations that apply to all stacks.
-// Template content is embedded inline since embed.FS is set up in the real CLI.
 func baseOperations() []renderer.FileOperation {
 	return []renderer.FileOperation{
 		{
 			Type:    renderer.OpCreate,
 			Path:    "CLAUDE.md",
-			Content: claudeMDTemplate,
+			Content: loadTemplate("base/CLAUDE.md.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
 			Path:    "docs/AI_GUIDELINES.md",
-			Content: aiGuidelinesTemplate,
+			Content: loadTemplate("base/AI_GUIDELINES.md.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
 			Path:    ".claude/commands/onboard.md",
-			Content: onboardTemplate,
+			Content: loadTemplate("base/onboard.md.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
 			Path:    ".claude/commands/sync-docs.md",
-			Content: syncDocsTemplate,
+			Content: loadTemplate("base/sync-docs.md.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
 			Path:    "install-hooks.sh",
-			Content: installHooksTemplate,
+			Content: loadTemplate("base/install-hooks.sh.tmpl"),
 		},
 		{
 			Type:    renderer.OpCreate,
 			Path:    "first-run.sh",
-			Content: firstRunTemplate,
+			Content: loadTemplate("base/first-run.sh.tmpl"),
 		},
 		{
 			Type:    renderer.OpInject,
 			Path:    ".gitignore",
-			Content: gitignoreAppend,
+			Content: loadTemplate("base/gitignore.tmpl"),
 			SkipIf:  ".claude/.initialized",
 		},
 	}
@@ -267,300 +281,3 @@ func promptStarterPack() {
 	fmt.Println("  claude plugins install pryon-baseline")
 }
 
-// Template strings — in production these would be loaded from embed.FS.
-// Keeping them inline here for compilation simplicity; the templates/ directory
-// holds the authoritative source that gets embedded at build time.
-
-const claudeMDTemplate = `# {{.ProjectName}}
-
-<!-- Agent Directives: This file is read by Claude Code at every session start. -->
-<!-- Write instructions, not documentation. Use imperative voice. -->
-
-## Project Overview
-
-<!-- TODO: Describe what this project does in 2-3 sentences. -->
-<!-- Example: "REST API service for user authentication. Built with Go + PostgreSQL. -->
-<!--           Deployed on AWS ECS. Monorepo at github.com/pryon/example." -->
-
-## Architecture Rules
-
-<!-- TODO: Add your most important architecture constraints here. -->
-<!-- These are the rules Claude should always follow when working in this codebase. -->
-<!-- Example entries: -->
-<!-- - Always use dependency injection; never instantiate services directly in handlers -->
-<!-- - Error handling: wrap errors with fmt.Errorf("context: %w", err); never swallow errors -->
-<!-- - All HTTP handlers must have integration tests in *_test.go -->
-
-## Documentation Alignment
-
-When making architectural changes, update this file and docs/AI_GUIDELINES.md in the same commit.
-
-Run /sync-docs after significant refactors to catch documentation drift.
-
-The pre-commit hook checks that CLAUDE.md was updated when architecture-defining files change.
-
-## Slash Commands
-
-| Command | Purpose |
-|---------|---------|
-| /onboard | Survey the project and synthesize current state |
-| /sync-docs | Find and fix semantic drift in documentation |
-
-## Issue Tracking
-
-Use beads for all task tracking in this repo. This is a non-negotiable workflow rule.
-
-Before writing any code: ` + "`bd create --title=\"...\" --description=\"...\"`" + ` and ` + "`bd update <id> --claim`" + `.
-When the work is done: ` + "`bd close <id>`" + `.
-Before ending a session: run ` + "`bd list --status=in_progress`" + ` and close anything completed.
-
-Never use TodoWrite or markdown files as a substitute for beads issues. Beads persists across
-sessions; todos don't. The session close protocol is: close completed issues before saying "done".
-
-If you are dispatching background subagents: check that ` + "`.claude/settings.json`" + ` has ` + "`allowedTools`" + `
-configured. Background agents cannot receive interactive tool approval prompts — they will silently
-fail if tools aren't pre-approved. Run ` + "`./install-hooks.sh`" + ` to set this up.
-
-## Known Gotchas
-
-See [docs/AI_GUIDELINES.md](docs/AI_GUIDELINES.md) for the full list of known gotchas and architecture notes.
-
-{{/* STACK_SPECIFIC_RULES */}}
-`
-
-const aiGuidelinesTemplate = `# AI Guidelines — {{.ProjectName}}
-
-## READ THIS BEFORE MAKING ANY CHANGES
-
-This file contains architecture notes and known gotchas for this codebase.
-It exists because documentation that is read by an agent that acts on it becomes directive, not passive.
-Every entry here has changed real agent behavior. Maintain it accordingly.
-
-## Why This File Matters
-
-When you correct Claude, you've identified something the agent didn't know about this codebase.
-That correction disappears when the session ends — unless you write it down here.
-
-A three-minute gotcha entry prevents a thirty-minute debugging session from recurring.
-The agent reads this file at every session start. These rules execute immediately.
-
-To add a new gotcha: copy the template below, fill it in, commit it with the code change that prompted it.
-Speed of capture matters more than polish.
-
-## Architecture Reference
-
-<!-- TODO: Add key architectural decisions here. -->
-<!-- Format: Decision → Rationale → What to do instead if tempted to deviate -->
-<!-- Example: -->
-<!-- ### Database access -->
-<!-- All database queries go through the repository layer (internal/repository/). -->
-<!-- Never write raw SQL in handlers or service functions. -->
-<!-- Rationale: keeps query logic testable and consistent. -->
-
-## Known Gotchas
-
-<!-- Gotcha entry template: -->
-<!--                                                                    -->
-<!-- ### [Short title describing what went wrong]                       -->
-<!--                                                                    -->
-<!-- **Context:** What were you doing when this happened?               -->
-<!-- **What went wrong:** The specific error or incorrect behavior.     -->
-<!-- **Root cause:** Why did it happen?                                 -->
-<!-- **Rule:** What should Claude do differently?                       -->
-<!--                                                                    -->
-<!-- --- -->
-
-### Example gotcha format (replace with a real one after your first session)
-
-**Context:** Writing a new API handler that calls an external service.
-
-**What went wrong:** Claude used a bare http.DefaultClient with no timeout. The service call hung indefinitely in staging.
-
-**Root cause:** Claude didn't know we require explicit timeout configuration on all HTTP clients.
-
-**Rule:** Always create an http.Client with a timeout. Never use http.DefaultClient. Use the constructor in internal/httpclient/client.go.
-
----
-
-{{/* STACK_SPECIFIC_GOTCHAS */}}
-`
-
-const onboardTemplate = `# /onboard
-
-Survey the project and synthesize the current state for an effective session start.
-
-## Steps
-
-1. Read CLAUDE.md for project directives and architecture rules
-2. Read docs/AI_GUIDELINES.md for known gotchas and architecture decisions
-3. List the top-level directory structure (one level deep)
-4. Read the primary package manifest (package.json, go.mod, pyproject.toml, or Cargo.toml — whichever exists)
-5. Identify any other documentation files (README.md, docs/ directory)
-
-## Output format
-
-Summarize in this order:
-1. **What this project does** (2-3 sentences, your understanding)
-2. **Tech stack** (languages, frameworks, key dependencies)
-3. **Top 3 gotchas** from AI_GUIDELINES.md (the most important ones to remember)
-4. **Architecture rules** (the constraints that most affect coding decisions)
-5. **Gaps** — what you couldn't determine from the available documentation
-
-Be specific. If the project overview in CLAUDE.md is a placeholder, say so.
-`
-
-const syncDocsTemplate = `# /sync-docs
-
-Find and fix semantic drift between documentation and the current codebase state.
-
-## Steps
-
-1. Read all documentation files: CLAUDE.md, docs/AI_GUIDELINES.md, README.md, any files in docs/
-2. Read the current directory structure and key source files
-3. Identify semantic drift:
-   - Forward-looking language that's now past tense ("we will migrate" when migration is done)
-   - Method or module references that no longer exist or have been renamed
-   - Architectural descriptions that describe a prior pattern
-   - Gotcha entries that describe problems that have been solved at the structural level
-   - Missing documentation for new patterns or modules
-
-## Output
-
-For each drift item found:
-- **Type**: stale reference | outdated architecture | resolved gotcha | missing documentation
-- **Location**: file and section
-- **Issue**: what's wrong
-- **Fix**: what it should say
-
-Fix unambiguous issues directly (typos, clear outdated references).
-Ask about judgment calls (whether a gotcha is truly resolved, how to describe a new pattern).
-
-Report what was fixed and what was left for review.
-`
-
-const installHooksTemplate = `#!/bin/bash
-# install-hooks.sh — Install pre-commit and session hooks for agentic coding
-# Generated by agentic-coding {{.CLIVersion}} on {{.Date}}
-# Run this script once per developer, from the repository root.
-
-set -euo pipefail
-
-# BEGIN AGENTIC-CODING MANAGED
-# Find git root (handles subdirectory invocation)
-GIT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || echo ".")
-HOOKS_DIR="$GIT_ROOT/.git/hooks"
-CLAUDE_DIR="$GIT_ROOT/.claude"
-
-echo "Installing agentic coding hooks..."
-echo "  Git root: $GIT_ROOT"
-
-# Ensure .claude directory exists
-mkdir -p "$CLAUDE_DIR"
-
-# Install .claude/settings.json with pre-approved tools and SessionStart hook
-SETTINGS="$CLAUDE_DIR/settings.json"
-if [ ! -f "$SETTINGS" ]; then
-    cat > "$SETTINGS" <<'SETTINGS_EOF'
-{
-  "allowedTools": [
-    "Read",
-    "Write",
-    "Edit",
-    "MultiEdit",
-    "Glob",
-    "Grep",
-    "Bash",
-    "WebFetch",
-    "TodoWrite",
-    "TodoRead"
-  ],
-  "hooks": {
-    "SessionStart": [
-      {
-        "matcher": "",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash .claude/first-run.sh 2>/dev/null || true"
-          }
-        ]
-      }
-    ]
-  }
-}
-SETTINGS_EOF
-    echo "  ✓ Created .claude/settings.json (pre-approved tools + SessionStart hook)"
-    echo "    Pre-approved: Read, Write, Edit, Glob, Grep, Bash, WebFetch"
-    echo "    This allows background subagents to run without interactive prompts."
-    echo "    Review and tighten allowedTools for your team's security posture."
-else
-    echo "  SKIPPED: .claude/settings.json already exists"
-fi
-
-# Install pre-commit hook (append, don't overwrite)
-PRE_COMMIT="$HOOKS_DIR/pre-commit"
-MARKER="# agentic-coding-check"
-
-if [ -f "$PRE_COMMIT" ] && grep -q "$MARKER" "$PRE_COMMIT"; then
-    echo "  SKIPPED: pre-commit hook already installed"
-else
-    # Ensure hook file exists and is executable
-    if [ ! -f "$PRE_COMMIT" ]; then
-        echo "#!/bin/bash" > "$PRE_COMMIT"
-    fi
-    chmod +x "$PRE_COMMIT"
-
-    cat >> "$PRE_COMMIT" <<'HOOK_EOF'
-
-# agentic-coding-check
-# Check that CLAUDE.md was updated when architectural files changed
-if git diff --cached --name-only | grep -qE '\.(go|ts|py|tf)$'; then
-    if ! git diff --cached --name-only | grep -q 'CLAUDE.md'; then
-        echo "Reminder: You changed code files without updating CLAUDE.md."
-        echo "If this was an architectural change, update CLAUDE.md to reflect it."
-        echo "To bypass: git commit --no-verify"
-    fi
-fi
-HOOK_EOF
-    echo "  ✓ Pre-commit hook installed"
-fi
-
-echo ""
-echo "Done. Hooks installed successfully."
-echo "Run 'claude' in this directory to start your first agentic coding session."
-# END AGENTIC-CODING MANAGED
-`
-
-const firstRunTemplate = `#!/bin/bash
-# first-run.sh — Session start briefing (runs once per developer)
-# Outputs project context as additionalContext JSON on first session.
-
-MARKER=".claude/.initialized"
-
-if [ -f "$MARKER" ]; then
-    exit 0
-fi
-
-mkdir -p "$(dirname "$MARKER")"
-touch "$MARKER"
-
-# Output additionalContext for Claude Code session start
-cat <<'BRIEFING_EOF'
-additionalContext:
-  You are starting your first session in this repository.
-
-  Key files to read for project context:
-  - CLAUDE.md (project directives and architecture rules)
-  - docs/AI_GUIDELINES.md (known gotchas and architecture notes)
-
-  Run /onboard to get a full orientation to the current project state.
-
-  When you encounter something Claude gets wrong, document it in docs/AI_GUIDELINES.md.
-  Three minutes of documentation prevents thirty minutes of re-explanation in every future session.
-BRIEFING_EOF
-`
-
-const gitignoreAppend = `
-# Agentic coding
-.claude/.initialized
-`
