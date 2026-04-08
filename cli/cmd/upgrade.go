@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/pryon/agentic-coding/cli/renderer"
+	"github.com/pryonai/agentic-coding/cli/renderer"
 	"github.com/spf13/cobra"
 )
 

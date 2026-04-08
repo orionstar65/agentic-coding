@@ -1,138 +1,128 @@
 #!/bin/bash
 # Pryon Agentic Coding CLI installer
-# Usage: curl -fsSL https://raw.githubusercontent.com/pryon/agentic-coding/main/install.sh | bash
+#
+# This repo is private. Tries two methods in order:
+#   1. go install  — requires Go ≥ 1.21 and git auth for github.com/pryonai
+#   2. gh release download — requires GitHub CLI, authenticated to pryonai org
 #
 # Environment variables:
-#   AGENTIC_CODING_VERSION  — pin a specific version (default: latest)
-#   AGENTIC_CODING_INSTALL_DIR — install directory (default: ~/.local/bin or /usr/local/bin)
+#   AGENTIC_CODING_VERSION    — pin a specific version tag (default: latest)
+#   AGENTIC_CODING_INSTALL_DIR — override binary install directory
+#   GOPRIVATE                 — defaults to github.com/pryonai if unset
 
 set -euo pipefail
 
-REPO="pryon/agentic-coding"
+REPO="pryonai/agentic-coding"
 BINARY_NAME="agentic-coding"
-VERSION="${AGENTIC_CODING_VERSION:-}"
+GO_MODULE="github.com/pryonai/agentic-coding/cli"
+VERSION="${AGENTIC_CODING_VERSION:-latest}"
 
-# ---- OS detection ----
-OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
-case "$OS" in
-    linux)   OS="linux" ;;
-    darwin)  OS="darwin" ;;
-    mingw*|msys*|cygwin*) OS="windows" ;;
-    *)
-        echo "Unsupported OS: $OS" >&2
-        exit 1
-        ;;
-esac
+# ── Method 1: go install ─────────────────────────────────────────────────────
+install_via_go() {
+  echo "→ Installing via go install..."
 
-# ---- Architecture detection ----
-ARCH="$(uname -m)"
-case "$ARCH" in
-    x86_64|amd64)   ARCH="amd64" ;;
-    aarch64|arm64)  ARCH="arm64" ;;
-    *)
-        echo "Unsupported architecture: $ARCH" >&2
-        exit 1
-        ;;
-esac
+  GOPRIVATE="${GOPRIVATE:-github.com/pryonai}" \
+  GONOSUMCHECK="${GONOSUMCHECK:-github.com/pryonai/*}" \
+  GONOSUMDB="${GONOSUMDB:-github.com/pryonai/*}" \
+    go install "${GO_MODULE}@${VERSION}"
 
-# ---- Resolve latest version ----
-resolve_latest_version() {
-    if command -v curl &>/dev/null; then
-        curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" \
-            | grep '"tag_name"' \
-            | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/'
-    elif command -v wget &>/dev/null; then
-        wget -qO- "https://api.github.com/repos/${REPO}/releases/latest" \
-            | grep '"tag_name"' \
-            | sed -E 's/.*"tag_name": *"([^"]+)".*/\1/'
-    else
-        echo "Error: curl or wget is required" >&2
-        exit 1
-    fi
+  # The module lives under cli/, so go install names the binary 'cli'.
+  # Rename it to 'agentic-coding'.
+  GOBIN="${GOPATH:-$HOME/go}/bin"
+  if [ -f "${GOBIN}/cli" ]; then
+    mv "${GOBIN}/cli" "${GOBIN}/${BINARY_NAME}"
+  fi
+
+  if [ ! -f "${GOBIN}/${BINARY_NAME}" ]; then
+    echo "error: binary not found after go install (expected ${GOBIN}/${BINARY_NAME})" >&2
+    return 1
+  fi
+
+  echo "✓ Installed ${BINARY_NAME} → ${GOBIN}/${BINARY_NAME}"
+
+  if ! echo "$PATH" | tr ':' '\n' | grep -qx "$GOBIN"; then
+    echo ""
+    echo "Note: ${GOBIN} is not in your PATH. Add to your shell profile:"
+    echo "  export PATH=\"\$PATH:${GOBIN}\""
+  fi
 }
 
-if [ -z "$VERSION" ]; then
-    echo "Resolving latest version..."
-    VERSION="$(resolve_latest_version)"
-    if [ -z "$VERSION" ]; then
-        echo "Error: could not determine latest version" >&2
-        exit 1
-    fi
-fi
+# ── Method 2: gh release download ────────────────────────────────────────────
+install_via_gh() {
+  echo "→ Installing via gh release download..."
 
-echo "Installing ${BINARY_NAME} ${VERSION} (${OS}/${ARCH})"
+  ARCH="$(uname -m)"
+  case "$ARCH" in
+    x86_64|amd64)   ARCH="amd64" ;;
+    aarch64|arm64)  ARCH="arm64" ;;
+    *) echo "error: unsupported architecture: $ARCH" >&2; return 1 ;;
+  esac
 
-# ---- Build download URL ----
-EXT="tar.gz"
-if [ "$OS" = "windows" ]; then
-    EXT="zip"
-    BINARY_NAME="${BINARY_NAME}.exe"
-fi
+  OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
+  case "$OS" in
+    linux)  ;;
+    darwin) ;;
+    *) echo "error: unsupported OS: $OS" >&2; return 1 ;;
+  esac
 
-ARCHIVE_NAME="${BINARY_NAME%.*}_${OS}_${ARCH}.${EXT}"
-DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${VERSION}/${ARCHIVE_NAME}"
+  PATTERN="${BINARY_NAME}_${OS}_${ARCH}.tar.gz"
+  TMP_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_DIR"' RETURN
 
-# ---- Download ----
-TMP_DIR="$(mktemp -d)"
-trap 'rm -rf "$TMP_DIR"' EXIT
+  if [ "$VERSION" = "latest" ]; then
+    gh release download --repo "$REPO" --pattern "$PATTERN" --dir "$TMP_DIR"
+  else
+    gh release download "$VERSION" --repo "$REPO" --pattern "$PATTERN" --dir "$TMP_DIR"
+  fi
 
-echo "Downloading from ${DOWNLOAD_URL}..."
+  tar -xzf "${TMP_DIR}/${PATTERN}" -C "$TMP_DIR"
 
-if command -v curl &>/dev/null; then
-    curl -fsSL -o "${TMP_DIR}/${ARCHIVE_NAME}" "$DOWNLOAD_URL"
-elif command -v wget &>/dev/null; then
-    wget -q -O "${TMP_DIR}/${ARCHIVE_NAME}" "$DOWNLOAD_URL"
-else
-    echo "Error: curl or wget is required" >&2
-    exit 1
-fi
-
-# ---- Extract ----
-cd "$TMP_DIR"
-if [ "$EXT" = "tar.gz" ]; then
-    tar -xzf "$ARCHIVE_NAME"
-else
-    unzip -q "$ARCHIVE_NAME"
-fi
-
-EXTRACTED_BINARY="${TMP_DIR}/agentic-coding"
-if [ "$OS" = "windows" ]; then
-    EXTRACTED_BINARY="${TMP_DIR}/agentic-coding.exe"
-fi
-
-if [ ! -f "$EXTRACTED_BINARY" ]; then
-    echo "Error: binary not found in archive" >&2
-    exit 1
-fi
-
-chmod +x "$EXTRACTED_BINARY"
-
-# ---- Choose install directory ----
-INSTALL_DIR="${AGENTIC_CODING_INSTALL_DIR:-}"
-if [ -z "$INSTALL_DIR" ]; then
+  INSTALL_DIR="${AGENTIC_CODING_INSTALL_DIR:-}"
+  if [ -z "$INSTALL_DIR" ]; then
     if [ -w "/usr/local/bin" ]; then
-        INSTALL_DIR="/usr/local/bin"
+      INSTALL_DIR="/usr/local/bin"
     else
-        INSTALL_DIR="$HOME/.local/bin"
-        mkdir -p "$INSTALL_DIR"
+      INSTALL_DIR="$HOME/.local/bin"
+      mkdir -p "$INSTALL_DIR"
     fi
-fi
+  fi
 
-INSTALL_PATH="${INSTALL_DIR}/${BINARY_NAME}"
+  cp "${TMP_DIR}/${BINARY_NAME}" "${INSTALL_DIR}/${BINARY_NAME}"
+  chmod +x "${INSTALL_DIR}/${BINARY_NAME}"
+  echo "✓ Installed ${BINARY_NAME} → ${INSTALL_DIR}/${BINARY_NAME}"
 
-# ---- Install ----
-cp "$EXTRACTED_BINARY" "$INSTALL_PATH"
-chmod +x "$INSTALL_PATH"
-
-echo ""
-echo "✓ Installed ${BINARY_NAME} ${VERSION} to ${INSTALL_PATH}"
-
-# ---- PATH check ----
-if ! echo "$PATH" | grep -q "$INSTALL_DIR"; then
+  if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL_DIR"; then
     echo ""
-    echo "Note: ${INSTALL_DIR} is not in your PATH."
-    echo "Add this to your shell profile (~/.bashrc, ~/.zshrc, etc.):"
+    echo "Note: ${INSTALL_DIR} is not in your PATH. Add to your shell profile:"
     echo "  export PATH=\"\$PATH:${INSTALL_DIR}\""
+  fi
+}
+
+# ── Try methods in order ──────────────────────────────────────────────────────
+if command -v go &>/dev/null; then
+  if ! install_via_go; then
+    echo "go install failed, falling back to gh..." >&2
+    if command -v gh &>/dev/null; then
+      install_via_gh
+    else
+      echo ""
+      echo "error: go install failed and 'gh' is not installed." >&2
+      echo "Install GitHub CLI (https://cli.github.com/) and re-run." >&2
+      exit 1
+    fi
+  fi
+elif command -v gh &>/dev/null; then
+  install_via_gh
+else
+  echo ""
+  echo "error: neither 'go' nor 'gh' is installed." >&2
+  echo ""
+  echo "Install one of:"
+  echo "  Go (recommended):  https://go.dev/dl/"
+  echo "  GitHub CLI:        https://cli.github.com/"
+  echo ""
+  echo "Then re-run this script."
+  exit 1
 fi
 
 echo ""
@@ -140,4 +130,4 @@ echo "Get started:"
 echo "  cd your-repo"
 echo "  agentic-coding init"
 echo ""
-echo "Documentation: https://github.com/${REPO}"
+echo "Docs: https://github.com/${REPO}"

@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/pryon/agentic-coding/cli/detector"
-	"github.com/pryon/agentic-coding/cli/renderer"
+	"github.com/pryonai/agentic-coding/cli/detector"
+	"github.com/pryonai/agentic-coding/cli/renderer"
 	"github.com/spf13/cobra"
 )
 
@@ -332,7 +332,7 @@ func printNextSteps() {
 
 func promptStarterPack() {
 	fmt.Println()
-	fmt.Print("Install the Pryon agentic coding starter pack? (requires pryon/claude-shared) [y/N] ")
+	fmt.Print("Install the Pryon agentic coding starter pack? (requires pryonai/claude-shared) [y/N] ")
 
 	reader := bufio.NewReader(os.Stdin)
 	input, _ := reader.ReadString('\n')
@@ -344,7 +344,7 @@ func promptStarterPack() {
 
 	fmt.Println()
 	fmt.Println("Run:")
-	fmt.Println("  claude marketplace add github:pryon/claude-shared")
+	fmt.Println("  claude marketplace add github:pryonai/claude-shared")
 	fmt.Println("  claude plugins install pryon-baseline")
 }
 

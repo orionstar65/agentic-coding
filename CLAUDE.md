@@ -92,9 +92,9 @@ These decisions are settled. Do not change them without opening a discussion:
 
 ## Scope: this repo vs. claude-shared
 
-**This repo** (`pryon/agentic-coding`): the low-friction on-ramp and community knowledge base. Content must be earned from real experience on real codebases.
+**This repo** (`pryonai/agentic-coding`): the low-friction on-ramp and community knowledge base. Content must be earned from real experience on real codebases.
 
-**`pryon/claude-shared`**: the structured plugin marketplace — packaged plugins, integrations, configurations. Content graduates from here to claude-shared when proven across 3+ repos.
+**`pryonai/claude-shared`**: the structured plugin marketplace — packaged plugins, integrations, configurations. Content graduates from here to claude-shared when proven across 3+ repos.
 
 **What does NOT belong here:**
 

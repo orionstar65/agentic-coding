@@ -106,7 +106,7 @@ Setup:
 
 1. Generate an Atlassian API token at id.atlassian.com/manage-profile/security/api-tokens
 2. Configure the MCP with your API token (not your password)
-3. Add to `.mcp.json` in your repository (see `mcp-configs/atlassian.json` in pryon/claude-shared)
+3. Add to `.mcp.json` in your repository (see `mcp-configs/atlassian.json` in pryonai/claude-shared)
 
 **Note on Bitbucket:** The official Atlassian MCP covers Jira and Confluence but not Bitbucket. For Bitbucket integration, use the community `aashari/mcp-server-atlassian-bitbucket` MCP server until Atlassian adds native support.
 
@@ -260,7 +260,7 @@ Example comment structure:
 for missing email, invalid email format, empty name, and null name. Validation logic lives in
 src/users/validation.ts. Integration tests added in test/users/validation.test.ts.
 
-**PR:** https://github.com/pryon/your-repo/pull/412
+**PR:** https://github.com/pryonai/your-repo/pull/412
 
 **AC status:**
 - ✅ POST /users returns 422 if email field is missing

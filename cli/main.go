@@ -3,7 +3,7 @@ package main
 import (
 	"embed"
 
-	"github.com/pryon/agentic-coding/cli/cmd"
+	"github.com/pryonai/agentic-coding/cli/cmd"
 )
 
 //go:embed templates

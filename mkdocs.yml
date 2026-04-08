@@ -1,8 +1,8 @@
 site_name: Pryon Agentic Coding
 site_description: Bootstrap any repo for agentic coding. Community knowledge base for Pryon engineers.
 site_url: https://pryon.github.io/agentic-coding
-repo_url: https://github.com/pryon/agentic-coding
-repo_name: pryon/agentic-coding
+repo_url: https://github.com/pryonai/agentic-coding
+repo_name: pryonai/agentic-coding
 
 theme:
   name: material
@@ -113,5 +113,5 @@ markdown_extensions:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/pryon/agentic-coding
-      name: pryon/agentic-coding on GitHub
+      link: https://github.com/pryonai/agentic-coding
+      name: pryonai/agentic-coding on GitHub

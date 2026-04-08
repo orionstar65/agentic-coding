@@ -7,3 +7,13 @@ todos/
 .dolt/
 *.db
 .beads-credential-key
+
+# MkDocs build output
+site/
+
+# Go build artifacts
+cli/agentic-coding
+
+# Python
+__pycache__/
+*.pyc

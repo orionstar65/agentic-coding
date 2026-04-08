@@ -9,7 +9,7 @@ date: 2026-04-03
 
 ## Overview
 
-The second comprehensive review of `pryon/agentic-coding` found 20 gaps across the Go CLI, templates, documentation, and CI infrastructure. This plan sequences all fixes from P1 (critical) through P3 (polish), grouped into logical implementation phases to minimize context-switching and ensure dependencies are resolved before dependent items.
+The second comprehensive review of `pryonai/agentic-coding` found 20 gaps across the Go CLI, templates, documentation, and CI infrastructure. This plan sequences all fixes from P1 (critical) through P3 (polish), grouped into logical implementation phases to minimize context-switching and ensure dependencies are resolved before dependent items.
 
 **Todos addressed:** 013, 014, 015, 016, 017, 018, 019, 020, 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032
 
@@ -84,7 +84,7 @@ Fixes bugs in `cli/cmd/` and `cli/detector/`. All Go changes; should compile and
 2. **Fix promptStarterPack:** Implement actual stdin reading:
    ```go
    func promptStarterPack() {
-       fmt.Print("\nInstall the Pryon agentic coding starter pack? (requires pryon/claude-shared) [y/N] ")
+       fmt.Print("\nInstall the Pryon agentic coding starter pack? (requires pryonai/claude-shared) [y/N] ")
        reader := bufio.NewReader(os.Stdin)
        input, _ := reader.ReadString('\n')
        input = strings.TrimSpace(strings.ToLower(input))
@@ -93,7 +93,7 @@ Fixes bugs in `cli/cmd/` and `cli/detector/`. All Go changes; should compile and
        }
        fmt.Println()
        fmt.Println("Run:")
-       fmt.Println("  claude marketplace add github:pryon/claude-shared")
+       fmt.Println("  claude marketplace add github:pryonai/claude-shared")
        fmt.Println("  claude plugins install pryon-baseline")
    }
    ```

@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to `pryon/agentic-coding` come in several forms. Most contributions are community content — tips, gotchas, guides, and resources. The fastest path is a tip, which takes about 5 minutes.
+Contributions to `pryonai/agentic-coding` come in several forms. Most contributions are community content — tips, gotchas, guides, and resources. The fastest path is a tip, which takes about 5 minutes.
 
 ## Content contribution paths
 
@@ -17,7 +17,7 @@ A tip is a short, specific technique — one problem, one solution, one CLAUDE.m
 2. Fill in the frontmatter and write the tip. Required fields: `title`, `author`, `date`, `last_verified`, `tags`, `content_type: tip`, `maturity: draft`, `description`.
 3. Open a PR using the [tip PR template](.github/PULL_REQUEST_TEMPLATE/tip.md).
 4. CI validates the frontmatter automatically. Fix any failures.
-5. One approval from a `@pryon/trusted-committers` member merges it.
+5. One approval from a `@pryonai/trusted-committers` member merges it.
 
 ### Gotcha (10 minutes)
 
@@ -74,7 +74,7 @@ Content moves through maturity levels as it accumulates real-world validation:
 - **draft** — Initial contribution. Technically valid, not yet tested by others.
 - **reviewed** — One or more engineers confirmed it worked in their repo.
 - **proven** — Consistently useful across multiple teams and stacks.
-- **graduated** — Promoted to `pryon/claude-shared` as an org-wide default.
+- **graduated** — Promoted to `pryonai/claude-shared` as an org-wide default.
 - **archived** — No longer applicable (tool version changed, approach superseded).
 
 To promote content to a higher maturity level, open a PR that updates the `maturity` field and adds a note about what validated it.
@@ -88,7 +88,7 @@ Adding support for a new stack (e.g., Ruby, Rust, Java) requires changes to:
 3. `templates/<stack>/` — Add template files
 4. `community/tips/<stack>/` and `community/gotchas/<stack>/` — Add a `.meta.yml` file
 
-New stack templates require two approvals from `@pryon/trusted-committers`.
+New stack templates require two approvals from `@pryonai/trusted-committers`.
 
 ## CLI development
 

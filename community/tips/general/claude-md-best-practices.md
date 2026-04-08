@@ -44,7 +44,7 @@ What this project does, the primary technology, and who uses it. This helps Clau
 ## Project Overview
 REST API service for user authentication and session management.
 Built with Go 1.21 + PostgreSQL 15. Deployed on AWS ECS.
-Serves the frontend at github.com/pryon/example-app.
+Serves the frontend at github.com/pryonai/example-app.
 ```
 
 **2. Architecture Rules** (imperative, specific)

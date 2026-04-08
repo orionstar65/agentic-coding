@@ -1,4 +1,4 @@
-# Design Document: pryon/agentic-coding
+# Design Document: pryonai/agentic-coding
 
 A letter to the next maintainer — human or AI. This captures the decisions, constraints, and reasoning behind this repo that aren't derivable from reading the code or docs alone.
 
@@ -13,9 +13,9 @@ If you're an AI agent working in this repo: read this before making structural c
 1. Engineers who want to make their repo AI-ready with one command (`agentic-coding init`)
 2. Practitioners who want to share discoveries without the overhead of packaging formal plugins
 
-**Is not:** A plugin marketplace (that's `pryon/claude-shared`). A place for Pryon product-specific configs. A general AI/ML documentation site.
+**Is not:** A plugin marketplace (that's `pryonai/claude-shared`). A place for Pryon product-specific configs. A general AI/ML documentation site.
 
-**The graduation model:** Community content starts here as `draft`. When validated across 3+ repos by 2+ people, it graduates to `pryon/claude-shared` via a promotion proposal. This separation is deliberate — it keeps the barrier to contribution low while maintaining quality signals for shared infrastructure.
+**The graduation model:** Community content starts here as `draft`. When validated across 3+ repos by 2+ people, it graduates to `pryonai/claude-shared` via a promotion proposal. This separation is deliberate — it keeps the barrier to contribution low while maintaining quality signals for shared infrastructure.
 
 ---
 
@@ -41,7 +41,7 @@ The temptation to defer "lower-priority" stacks until v1.x was explicitly reject
 
 ### Community content graduation requires a promotion proposal
 
-Do not shortcut this by adding unvetted content to `pryon/claude-shared`. The graduation path exists because something that works in one repo may not work in others, and `claude-shared` content is presented as validated. The proposal process (`github.com/pryon/claude-shared` → promotion-proposal.yml) ensures a champion has done the cross-repo validation.
+Do not shortcut this by adding unvetted content to `pryonai/claude-shared`. The graduation path exists because something that works in one repo may not work in others, and `claude-shared` content is presented as validated. The proposal process (`github.com/pryonai/claude-shared` → promotion-proposal.yml) ensures a champion has done the cross-repo validation.
 
 ---
 

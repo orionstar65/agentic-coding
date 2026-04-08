@@ -59,5 +59,5 @@ The multi-agent parallel review capability (up to 14 specialized reviewers on a 
 
 ## Where to get it
 
-The CE plugin: available in pryon/claude-shared marketplace.
+The CE plugin: available in pryonai/claude-shared marketplace.
 The philosophy document: [every.to/compound-engineering](https://every.to/compound-engineering) (external, worth bookmarking).

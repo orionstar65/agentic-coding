@@ -100,13 +100,13 @@ These are settled decisions. Do not change them without opening a discussion:
 ```markdown
 ## Scope: this repo vs. claude-shared
 
-**This repo** (`pryon/agentic-coding`): the low-friction on-ramp and community knowledge base.
+**This repo** (`pryonai/agentic-coding`): the low-friction on-ramp and community knowledge base.
 - Bootstrap CLI for any repo
 - Community-contributed tips, gotchas, guides, setups, resources
 - Content that is earned from real experience on real codebases
 - The graduation path for community content → claude-shared
 
-**`pryon/claude-shared`**: the structured plugin marketplace.
+**`pryonai/claude-shared`**: the structured plugin marketplace.
 - Packaged plugins, integrations, and configurations
 - Content that has been validated at proven maturity and has a champion
 
@@ -148,7 +148,7 @@ This is the "letter to the next maintainer" — the committed replacement for th
 Structure:
 
 ```markdown
-# Design Document: pryon/agentic-coding
+# Design Document: pryonai/agentic-coding
 
 The decisions and constraints that shaped this repo, written for future contributors
 (human and AI) who don't have access to the original research sessions.

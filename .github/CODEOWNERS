@@ -5,7 +5,7 @@
 # CLI, docs, schemas: require trusted committer review
 
 # Default owner for everything not matched below
-*                                   @pryon/trusted-committers
+*                                   @pryonai/trusted-committers
 
 # Community tips and gotchas: CI validates, no human review gate
 # (intentionally no entry — GitHub requires ≥1 owner if file exists,
@@ -13,14 +13,14 @@
 # explains that tips auto-merge on CI pass via branch protection rules)
 
 # Guides need 1 trusted committer approval
-community/guides/                   @pryon/trusted-committers
+community/guides/                   @pryonai/trusted-committers
 
 # Templates need 2 trusted committer approvals (enforced via branch protection)
-templates/                          @pryon/trusted-committers
+templates/                          @pryonai/trusted-committers
 
 # Core infrastructure
-cli/                                @pryon/trusted-committers
-docs/                               @pryon/trusted-committers
-schemas/                            @pryon/trusted-committers
-scripts/                            @pryon/trusted-committers
-.github/                            @pryon/trusted-committers
+cli/                                @pryonai/trusted-committers
+docs/                               @pryonai/trusted-committers
+schemas/                            @pryonai/trusted-committers
+scripts/                            @pryonai/trusted-committers
+.github/                            @pryonai/trusted-committers

@@ -1,12 +1,12 @@
 name: Promotion Proposal
-description: Propose graduating community content to the pryon/claude-shared plugin marketplace
+description: Propose graduating community content to the pryonai/claude-shared plugin marketplace
 title: "[Promotion] "
 labels: ["promotion-proposal"]
 body:
   - type: markdown
     attributes:
       value: |
-        Use this template to champion community content for graduation to `pryon/claude-shared`.
+        Use this template to champion community content for graduation to `pryonai/claude-shared`.
         Read [graduation criteria](../../docs/graduation-criteria.md) before filing.
 
   - type: input

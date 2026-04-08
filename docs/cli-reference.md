@@ -23,19 +23,19 @@ Global Flags:
 **Via install script (recommended):**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryon/agentic-coding/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
 ```
 
 **Via Homebrew:**
 
 ```bash
-brew install pryon/tap/agentic-coding
+brew install pryonai/tap/agentic-coding
 ```
 
 **Via Go:**
 
 ```bash
-go install github.com/pryon/agentic-coding/cli@latest
+go install github.com/pryonai/agentic-coding/cli@latest
 ```
 
 Verify installation:

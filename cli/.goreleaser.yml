@@ -44,15 +44,15 @@ changelog:
 
 release:
   github:
-    owner: pryon
+    owner: pryonai
     name: agentic-coding
 
 brews:
   - repository:
-      owner: pryon
+      owner: pryonai
       name: homebrew-tap
       token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    homepage: https://github.com/pryon/agentic-coding
+    homepage: https://github.com/pryonai/agentic-coding
     description: "Bootstrap any repo for agentic coding with one command"
     license: Apache-2.0
     commit_author:

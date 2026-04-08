@@ -14,7 +14,7 @@ This repo was built with significant session context stored in `.claude/` (maste
 - **Key decisions** explicitly marked "Do Not Revisit" in the master prompt
 - **CLI architectural constraints** that aren't obvious from reading the code
 - The **community content quality bar** (what separates a real gotcha from a vague observation)
-- The **scope boundary** between this repo and `pryon/claude-shared`
+- The **scope boundary** between this repo and `pryonai/claude-shared`
 
 The primary risk isn't wrong formatting (CI catches that) — it's *locally-correct-but-structurally-wrong* contributions: an AI agent that helpfully adds content that passes CI but violates the editorial philosophy, or a contributor who adds a tip that is technically accurate but too obvious to have signal.
 
@@ -56,7 +56,7 @@ This applies to: docs/ files, community content prose, PR descriptions, commit m
 
 **Scope boundary (currently absent):**
 - This repo: low-friction on-ramp + community knowledge base. Content must be *earned from real experience*.
-- `pryon/claude-shared`: structured plugin marketplace. Plugins, configurations, integrations.
+- `pryonai/claude-shared`: structured plugin marketplace. Plugins, configurations, integrations.
 - Graduation path: content validated across 3+ repos → promotion proposal → claude-shared
 - Things that do NOT belong here: Pryon-specific tooling configs, unreproducible environment setups, hypothetical gotchas ("what if you run X")
 
