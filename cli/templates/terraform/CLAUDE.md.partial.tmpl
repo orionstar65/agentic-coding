@@ -1,7 +1,0 @@
-## Terraform Rules
-
-- All resources must have explicit `tags` blocks with at minimum: `Name`, `Environment`, `ManagedBy`
-- Use `terraform fmt` style (enforced by CI); do not reformat manually
-- State must be remote (S3 + DynamoDB lock); never use local state in shared environments
-- Use `count` or `for_each` — never duplicate resource blocks for variants
-- All variables must have `description` and `type`; use `validation` blocks where constraints exist
