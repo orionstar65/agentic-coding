@@ -26,7 +26,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install MkDocs and plugins
-        run: pip install -r requirements.txt
+        run: pip install --extra-index-url https://pypi.org/simple/ -r requirements.txt
 
       - name: Deploy to GitHub Pages
         run: mkdocs gh-deploy --force
