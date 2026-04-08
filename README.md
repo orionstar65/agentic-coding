@@ -4,28 +4,17 @@ Agentic coding is the practice of directing AI agents to implement software whil
 
 ## Quickstart
 
-**With Go** (recommended — requires Go ≥ 1.21 and git auth for the pryonai org):
-
-```bash
-GOPRIVATE=github.com/pryonai go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest
-agentic-coding init
-```
-
-**With GitHub CLI** (alternative — requires `gh` authenticated to the pryonai org):
-
-```bash
-gh release download --repo pryonai/agentic-coding --pattern "agentic-coding_$(uname -s | tr '[:upper:]' '[:lower:]')_$(uname -m | sed 's/x86_64/amd64/').tar.gz" && tar -xzf agentic-coding_*.tar.gz && mv agentic-coding ~/.local/bin/
-agentic-coding init
-```
-
-Or use the installer script, which tries both methods automatically:
+Requires Go ≥ 1.21 or GitHub CLI (`gh`), and git access to the pryonai org.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+cd your-repo
 agentic-coding init
 ```
 
-This detects your stack, scaffolds `CLAUDE.md` and `AI_GUIDELINES.md`, installs pre-commit hooks, and adds the slash commands you'll use every session.
+The installer detects whether you have Go or `gh` available, installs the binary to `/usr/local/bin` (or `~/.local/bin`), and updates your shell profile if needed. After that, `agentic-coding` is available in any new terminal.
+
+`agentic-coding init` detects your stack, scaffolds `CLAUDE.md` and `AI_GUIDELINES.md`, installs pre-commit hooks, and adds the slash commands you'll use every session.
 
 ## Getting started
 
