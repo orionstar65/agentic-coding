@@ -7,7 +7,7 @@ before:
     - go mod tidy
 
 builds:
-  - main: .
+  - main: ./cmd/agentic-coding
     dir: cli
     binary: agentic-coding
     goos:

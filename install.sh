@@ -14,7 +14,7 @@ set -euo pipefail
 
 REPO="pryonai/agentic-coding"
 BINARY_NAME="agentic-coding"
-GO_MODULE="github.com/pryonai/agentic-coding/cli"
+GO_MODULE="github.com/pryonai/agentic-coding/cli/cmd/agentic-coding"
 VERSION="${AGENTIC_CODING_VERSION:-latest}"
 
 # ── Method 1: go install ─────────────────────────────────────────────────────
@@ -26,13 +26,7 @@ install_via_go() {
   GONOSUMDB="${GONOSUMDB:-github.com/pryonai/*}" \
     go install "${GO_MODULE}@${VERSION}"
 
-  # The module lives under cli/, so go install names the binary 'cli'.
-  # Rename it to 'agentic-coding'.
   GOBIN="${GOPATH:-$HOME/go}/bin"
-  if [ -f "${GOBIN}/cli" ]; then
-    mv "${GOBIN}/cli" "${GOBIN}/${BINARY_NAME}"
-  fi
-
   if [ ! -f "${GOBIN}/${BINARY_NAME}" ]; then
     echo "error: binary not found after go install (expected ${GOBIN}/${BINARY_NAME})" >&2
     return 1
