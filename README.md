@@ -2,17 +2,26 @@
 
 Agentic coding is the practice of directing AI agents to implement software while you focus on architecture, specification, and review. This repository is Pryon's onboarding hub, bootstrap CLI, template library, and community knowledge base for making that practice work in production — not just in demos. It contains opinionated tooling, hard-won gotchas, and the documentation conventions that determine whether AI assistance compresses your cycle time or creates a new category of technical debt.
 
-## Quickstart
+## Install
 
-Requires Go ≥ 1.21 or GitHub CLI (`gh`), and git access to the pryonai org.
+Requires Go ≥ 1.21 and git access to the pryonai org.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+GOPRIVATE=github.com/pryonai go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest
+```
+
+If you get `command not found` after installing, add Go's bin directory to your PATH (one-time setup):
+
+```bash
+echo 'export PATH=$PATH:$(go env GOPATH)/bin' >> ~/.zshrc && source ~/.zshrc
+```
+
+Then run it in any repo:
+
+```bash
 cd your-repo
 agentic-coding init
 ```
-
-The installer detects whether you have Go or `gh` available, installs the binary to `/usr/local/bin` (or `~/.local/bin`), and updates your shell profile if needed. After that, `agentic-coding` is available in any new terminal.
 
 `agentic-coding init` detects your stack, scaffolds `CLAUDE.md` and `AI_GUIDELINES.md`, installs pre-commit hooks, and adds the slash commands you'll use every session.
 
