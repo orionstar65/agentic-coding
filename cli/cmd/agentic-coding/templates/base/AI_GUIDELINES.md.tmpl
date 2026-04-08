@@ -1,0 +1,54 @@
+# AI Guidelines — {{.ProjectName}}
+
+## READ THIS BEFORE MAKING ANY CHANGES
+
+This file contains architecture notes and known gotchas for this codebase.
+It exists because documentation that is read by an agent that acts on it becomes directive, not passive.
+Every entry here has changed real agent behavior. Maintain it accordingly.
+
+## Why This File Matters
+
+When you correct Claude, you've identified something the agent didn't know about this codebase.
+That correction disappears when the session ends — unless you write it down here.
+
+A three-minute gotcha entry prevents a thirty-minute debugging session from recurring.
+The agent reads this file at every session start. These rules execute immediately.
+
+To add a new gotcha: copy the template below, fill it in, commit it with the code change that prompted it.
+Speed of capture matters more than polish.
+
+## Architecture Reference
+
+<!-- TODO: Add key architectural decisions here. -->
+<!-- Format: Decision → Rationale → What to do instead if tempted to deviate -->
+<!-- Example: -->
+<!-- ### Service boundaries -->
+<!-- All external API calls go through the client layer (src/clients/). -->
+<!-- Never call external services directly from business logic. -->
+<!-- Rationale: keeps network calls testable and consistent. -->
+
+## Known Gotchas
+
+<!-- Gotcha entry template: -->
+<!--                                                                    -->
+<!-- ### [Short title describing what went wrong]                       -->
+<!--                                                                    -->
+<!-- **Context:** What were you doing when this happened?               -->
+<!-- **What went wrong:** The specific error or incorrect behavior.     -->
+<!-- **Root cause:** Why did it happen?                                 -->
+<!-- **Rule:** What should Claude do differently?                       -->
+<!--                                                                    -->
+<!-- --- -->
+
+### Example gotcha format (replace with a real one after your first session)
+
+**Context:** Asked Claude to update tests after adding a new file to the project.
+
+**What went wrong:** Claude kept referencing the old file structure and didn't include the new file in its analysis.
+
+**Root cause:** Claude Code's session context is built at session start. Files added mid-session aren't automatically visible — they require explicit mention.
+
+**Rule:** After adding files mid-session, tell Claude: "I've added [path], please include it in your analysis." For the next session, Claude will see it automatically.
+
+---
+

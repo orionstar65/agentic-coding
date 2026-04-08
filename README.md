@@ -7,7 +7,7 @@ Agentic coding is the practice of directing AI agents to implement software whil
 **With Go** (recommended — requires Go ≥ 1.21 and git auth for the pryonai org):
 
 ```bash
-GOPRIVATE=github.com/pryonai go install github.com/pryonai/agentic-coding/cli@latest
+GOPRIVATE=github.com/pryonai go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest
 agentic-coding init
 ```
 

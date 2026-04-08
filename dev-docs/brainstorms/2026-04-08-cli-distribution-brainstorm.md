@@ -17,7 +17,7 @@ options explored and what would be needed to resume each path.
 2. **`gh release download`** — fallback for engineers without Go; requires GitHub CLI,
    authenticated to the pryonai org.
 
-**Known limitation:** `go install github.com/pryonai/agentic-coding/cli@latest` installs a
+**Known limitation:** `go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest` (old path) installed a
 binary named `cli` (Go uses the last module path segment). The script renames it to
 `agentic-coding` post-install. This is a workaround. The proper fix is to restructure the
 module so the install path ends in `agentic-coding`:

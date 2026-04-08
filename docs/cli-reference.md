@@ -35,7 +35,7 @@ brew install pryonai/tap/agentic-coding
 **Via Go:**
 
 ```bash
-go install github.com/pryonai/agentic-coding/cli@latest
+go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest
 ```
 
 Verify installation:
