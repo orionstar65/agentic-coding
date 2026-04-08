@@ -42,9 +42,6 @@ plugins:
         - Go
         - Terraform
         - ML
-  - git-revision-date-localized:
-      enable_creation_date: true
-      type: date
 
 docs_dir: .
 use_directory_urls: false
