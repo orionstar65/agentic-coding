@@ -26,8 +26,7 @@ archives:
       - goos: windows
         format: zip
     files:
-      - ../LICENSE
-      - ../README.md
+      - none*
 
 checksum:
   name_template: 'checksums.txt'
