@@ -17,28 +17,68 @@ BINARY_NAME="agentic-coding"
 GO_MODULE="github.com/pryonai/agentic-coding/cli/cmd/agentic-coding"
 VERSION="${AGENTIC_CODING_VERSION:-latest}"
 
+# Resolve the install directory used by both methods.
+resolve_install_dir() {
+  if [ -n "${AGENTIC_CODING_INSTALL_DIR:-}" ]; then
+    echo "$AGENTIC_CODING_INSTALL_DIR"
+  elif [ -w "/usr/local/bin" ]; then
+    echo "/usr/local/bin"
+  else
+    mkdir -p "$HOME/.local/bin"
+    echo "$HOME/.local/bin"
+  fi
+}
+
+# Warn if the install directory is not in PATH, and offer to fix it.
+check_path() {
+  local install_dir="$1"
+  if echo "$PATH" | tr ':' '\n' | grep -qx "$install_dir"; then
+    return 0
+  fi
+
+  echo ""
+  echo "Note: ${install_dir} is not in your PATH."
+
+  # Detect shell and config file
+  local shell_rc=""
+  case "${SHELL:-}" in
+    */zsh)  shell_rc="$HOME/.zshrc" ;;
+    */bash) shell_rc="$HOME/.bashrc" ;;
+  esac
+
+  if [ -n "$shell_rc" ]; then
+    echo "  Adding it to ${shell_rc} automatically..."
+    echo "" >> "$shell_rc"
+    echo "# Added by agentic-coding installer" >> "$shell_rc"
+    echo "export PATH=\"\$PATH:${install_dir}\"" >> "$shell_rc"
+    echo "  Done. Run: source ${shell_rc}"
+  else
+    echo "  Add this to your shell profile:"
+    echo "  export PATH=\"\$PATH:${install_dir}\""
+  fi
+}
+
 # ── Method 1: go install ─────────────────────────────────────────────────────
 install_via_go() {
-  echo "→ Installing via go install..."
+  local install_dir
+  install_dir="$(resolve_install_dir)"
 
+  echo "→ Installing via go install (GOBIN=${install_dir})..."
+
+  # Set GOBIN so the binary lands directly in the right place — not $GOPATH/bin.
+  GOBIN="$install_dir" \
   GOPRIVATE="${GOPRIVATE:-github.com/pryonai}" \
   GONOSUMCHECK="${GONOSUMCHECK:-github.com/pryonai/*}" \
   GONOSUMDB="${GONOSUMDB:-github.com/pryonai/*}" \
     go install "${GO_MODULE}@${VERSION}"
 
-  GOBIN="${GOPATH:-$HOME/go}/bin"
-  if [ ! -f "${GOBIN}/${BINARY_NAME}" ]; then
-    echo "error: binary not found after go install (expected ${GOBIN}/${BINARY_NAME})" >&2
+  if [ ! -f "${install_dir}/${BINARY_NAME}" ]; then
+    echo "error: binary not found after go install (expected ${install_dir}/${BINARY_NAME})" >&2
     return 1
   fi
 
-  echo "✓ Installed ${BINARY_NAME} → ${GOBIN}/${BINARY_NAME}"
-
-  if ! echo "$PATH" | tr ':' '\n' | grep -qx "$GOBIN"; then
-    echo ""
-    echo "Note: ${GOBIN} is not in your PATH. Add to your shell profile:"
-    echo "  export PATH=\"\$PATH:${GOBIN}\""
-  fi
+  echo "✓ Installed ${BINARY_NAME} → ${install_dir}/${BINARY_NAME}"
+  check_path "$install_dir"
 }
 
 # ── Method 2: gh release download ────────────────────────────────────────────
@@ -71,25 +111,13 @@ install_via_gh() {
 
   tar -xzf "${TMP_DIR}/${PATTERN}" -C "$TMP_DIR"
 
-  INSTALL_DIR="${AGENTIC_CODING_INSTALL_DIR:-}"
-  if [ -z "$INSTALL_DIR" ]; then
-    if [ -w "/usr/local/bin" ]; then
-      INSTALL_DIR="/usr/local/bin"
-    else
-      INSTALL_DIR="$HOME/.local/bin"
-      mkdir -p "$INSTALL_DIR"
-    fi
-  fi
+  local install_dir
+  install_dir="$(resolve_install_dir)"
 
-  cp "${TMP_DIR}/${BINARY_NAME}" "${INSTALL_DIR}/${BINARY_NAME}"
-  chmod +x "${INSTALL_DIR}/${BINARY_NAME}"
-  echo "✓ Installed ${BINARY_NAME} → ${INSTALL_DIR}/${BINARY_NAME}"
-
-  if ! echo "$PATH" | tr ':' '\n' | grep -qx "$INSTALL_DIR"; then
-    echo ""
-    echo "Note: ${INSTALL_DIR} is not in your PATH. Add to your shell profile:"
-    echo "  export PATH=\"\$PATH:${INSTALL_DIR}\""
-  fi
+  cp "${TMP_DIR}/${BINARY_NAME}" "${install_dir}/${BINARY_NAME}"
+  chmod +x "${install_dir}/${BINARY_NAME}"
+  echo "✓ Installed ${BINARY_NAME} → ${install_dir}/${BINARY_NAME}"
+  check_path "$install_dir"
 }
 
 # ── Try methods in order ──────────────────────────────────────────────────────
