@@ -20,22 +20,16 @@ Global Flags:
 
 ## Installation
 
-**Via install script (recommended):**
+Requires Go ≥ 1.21 and git access to the `pryoninc` Bitbucket workspace.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
+GOPRIVATE=bitbucket.org/pryoninc go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
 ```
 
-**Via Homebrew:**
+If `agentic-coding` is not found after installing, add Go's bin directory to your PATH:
 
 ```bash
-brew install pryonai/tap/agentic-coding
-```
-
-**Via Go:**
-
-```bash
-go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
+echo 'export PATH=$PATH:$(go env GOPATH)/bin' >> ~/.zshrc && source ~/.zshrc
 ```
 
 Verify installation:

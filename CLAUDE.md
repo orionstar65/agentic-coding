@@ -40,7 +40,7 @@ When using Compound Engineering commands (`/ce:brainstorm`, `/ce:plan`, `/ce:wor
 
 ## Documentation site
 
-MkDocs Material with config at `.mkdocs/mkdocs.yml` and `docs_dir: ..` (repo root is docs source; nav is explicit in the config). Run locally with `./serve-docs.sh` (installs deps on first run, serves at http://127.0.0.1:8042, opens browser automatically). Community contributions require frontmatter: `title`, `author`, `date`, `content_type`, `maturity`, `tags`. Use the template at `community/*/` subdirectories for the correct format.
+MkDocs Material with config at `.mkdocs/mkdocs.yml` and `docs_dir: ..` (repo root is docs source; nav is explicit in the config). Run locally with `./serve-docs.sh` (installs deps on first run, serves at <http://127.0.0.1:8042>, opens browser automatically). Community contributions require frontmatter: `title`, `author`, `date`, `content_type`, `maturity`, `tags`. Use the template at `community/*/` subdirectories for the correct format.
 
 The CI validation script (`scripts/validate-frontmatter.py`) runs on every PR and will fail if frontmatter is missing or any field uses a value outside the allowed vocabulary:
 
@@ -51,6 +51,21 @@ The CI validation script (`scripts/validate-frontmatter.py`) runs on every PR an
 | `tags` | `General`, `TypeScript`, `Python`, `Go`, `Terraform`, `ML` |
 
 New submissions must use `maturity: draft`. Advancing maturity requires a reviewer to update the file.
+
+**Before writing any new community file**, read an existing passing file of the same type (e.g. `community/gotchas/general/stale-documentation-compounds.md` for gotchas) and run all three validators locally before committing:
+
+```bash
+.venv/bin/python scripts/validate-frontmatter.py <your-file.md>
+.venv/bin/python scripts/validate-content.py <your-file.md>
+bash scripts/check-links.sh --local-only
+```
+
+`check-links.sh` uses a naive regex that matches `[text](url)` patterns even inside fenced code blocks. Avoid placeholder hrefs like `(url)` or `(path)` in examples — use a real URL (`https://example.com`) or backtick the entire link syntax.
+
+**Markdown linting** (`markdownlint-cli2`) also runs on every PR. Two rules trip contributors most often:
+
+- **MD032** — always add a blank line before and after every list, including when the list immediately follows a bold label or colon-terminated phrase.
+- **MD034** — never write bare URLs in prose. Wrap them in angle brackets (`<https://...>`) or use `[text](url)` form.
 
 ## Voice and editorial standard
 

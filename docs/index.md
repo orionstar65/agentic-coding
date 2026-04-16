@@ -9,7 +9,7 @@ Make any repository AI-ready with one command. Share what you learn.
 ## Quick start
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
+GOPRIVATE=bitbucket.org/pryoninc go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
 cd your-repo
 agentic-coding init
 ```

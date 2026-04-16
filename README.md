@@ -36,6 +36,22 @@ Where you go next depends on where you are now:
 - **Already using Claude Code** — Run `agentic-coding init` in your repo and read [docs/philosophy.md](docs/philosophy.md) to understand the system you're building.
 - **Engineering manager** — Read [docs/for-engineering-managers.md](docs/for-engineering-managers.md) for how to create space for adoption without mandating it.
 
+## Browse the documentation locally
+
+This repo is a full documentation site — not just a collection of Markdown files. It has search, tag-based browsing, dark mode, structured navigation, and syntax-highlighted code blocks. The rendered site is meaningfully better than reading raw files in Bitbucket, especially for the community content which spans dozens of files organized by type and stack.
+
+If you've cloned the repo, run:
+
+```bash
+./serve-docs.sh
+```
+
+Dependencies install automatically on first run. Your browser opens at `http://127.0.0.1:8042`. Press `Ctrl+C` to stop.
+
+Cloning is recommended — the community content, gotchas, and guides are the most useful part of this repo, and they're much easier to navigate in the rendered site.
+
+![Pryon Agentic Coding docs site](docs/assets/site-preview.png)
+
 ## What's in this repo
 
 ```

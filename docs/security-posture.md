@@ -65,6 +65,7 @@ Deployed via Claude.ai Admin Console (Teams/Enterprise) or MDM profiles. These s
 ```
 
 **What this achieves:**
+
 - `strictKnownMarketplaces` limits plugin sources to three approved marketplaces: Pryon's internal marketplace, Anthropic's bundled plugins, and Anthropic's official directory. Engineers cannot add marketplaces from random GitHub repos, npm packages, or URLs. The trust dialog for unknown marketplaces will refuse to proceed.
 - `extraKnownMarketplaces` pre-registers the internal marketplace so engineers don't need to add it manually.
 - `enabledPlugins` force-installs critical baseline plugins that cannot be disabled.
@@ -94,6 +95,7 @@ A pre-configured hook in the `pryon-baseline` plugin blocks Claude Code from rea
 ```
 
 **Protected patterns:**
+
 - `.env`, `secrets/`, `credentials.json`, `private/`
 - SSH keys (`.ssh/`, `id_rsa`, `id_ed25519`)
 - Cloud credentials (`.aws/`, `.kube/config`)
@@ -130,16 +132,19 @@ A PreToolUse hook on Bash/Shell tool use that blocks dangerous commands:
 MCP servers are configured per-project in `.mcp.json` files. The managed settings enforce which MCP servers are permitted org-wide. Individual `.mcp.json` files in project repos can only reference approved servers.
 
 **Approved MCP servers (Tier 1 — pre-approved for all projects):**
+
 - Atlassian MCP (official, `mcp.atlassian.com`) — Jira, Confluence access
 - Context7 MCP (Upstash, `context7.com`) — library documentation
 - GitHub MCP (official) — repo operations on approved repos
 
 **Approved MCP servers (Tier 2 — approved for specific teams on request):**
+
 - Bitbucket community MCP (`aashari/mcp-server-atlassian-bitbucket`) — until Atlassian adds native support
 - Playwright MCP — browser automation for frontend teams
 - Database MCP servers — read-only, specific to team's database
 
 **Prohibited MCP server patterns:**
+
 - Any MCP server installed via `npx` from an unvetted npm package (the credential-harvesting attack vector)
 - Any MCP server that requires write access to production systems
 - Any MCP server from a source not in the approved list
@@ -153,6 +158,7 @@ MCP servers are configured per-project in `.mcp.json` files. The managed setting
 ### For internal plugins (contributed to `claude-shared`)
 
 Internal plugins are reviewed through the standard CODEOWNERS PR process. The CI pipeline validates:
+
 - JSON schema compliance for `plugin.json` and `hooks.json`
 - No references to external URLs in hook commands (all scripts must be inline or bundled)
 - No npm/pip dependencies that haven't been pre-approved (plugins should be self-contained markdown + shell)
@@ -160,6 +166,7 @@ Internal plugins are reviewed through the standard CODEOWNERS PR process. The CI
 - Shellcheck for any bash scripts
 
 The Trusted Committer reviews for:
+
 - No data exfiltration patterns (curl/wget to external URLs in hooks or scripts)
 - No modification of files outside the plugin's scope
 - No credential access patterns
@@ -208,16 +215,19 @@ notes: |
 ### If a plugin or MCP server is compromised
 
 **Immediate (< 1 hour):**
+
 1. Disable the plugin in managed settings (`enabledPlugins: { "compromised-plugin@marketplace": false }`) — propagates to all engineers within 1 hour via server-managed settings poll
 2. Post in `#agentic-coding` Slack channel with specific guidance: "Do not use [plugin]. If you have it installed, run `/plugin disable [plugin]` immediately."
 3. If the compromise involves data exfiltration, engage the security team for incident response per existing company policy
 
 **Short-term (< 24 hours):**
+
 1. Remove the plugin from the `claude-shared` marketplace via emergency PR (bypass normal review for security removals)
 2. Rotate any credentials that may have been exposed (if the plugin had access to `.env` files or MCP server tokens)
 3. Audit Claude Code Admin API usage logs for unusual patterns during the exposure window
 
 **Post-incident (< 1 week):**
+
 1. Write a post-mortem documenting: what was compromised, how it entered the approved marketplace, what the blast radius was, and what process change prevents recurrence
 2. Update this security policy if the incident reveals a gap
 3. Conduct the quarterly re-review for all external plugins ahead of schedule
@@ -280,21 +290,25 @@ The audit trail exists to investigate incidents and demonstrate compliance, not 
 ## 7. Rollout Sequence for Security Controls
 
 **Week 0 (before any repo goes live):**
+
 - Configure `strictKnownMarketplaces` in managed settings
 - Deploy sensitive file protection hooks via managed settings
 - Deploy destructive command protection hooks
 
 **Week 1 (with seed team):**
+
 - Validate that managed settings don't break legitimate workflows
 - Collect feedback on false positives from file protection hooks
 - Adjust blocked patterns based on team feedback
 
 **Week 2–4 (expansion):**
+
 - Deploy MCP server allowlist
 - Run first external plugin vetting cycle
 - Create `/security-check` and `/mcp-audit` commands
 
 **Ongoing:**
+
 - Quarterly external plugin re-review
 - Monthly review of blocked pattern false positive rate
 - Security posture review whenever a new MCP server or external plugin is proposed

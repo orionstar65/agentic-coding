@@ -25,7 +25,7 @@ This guide walks you through the first week — not the ideal first week, but a 
 **Install the CLI and initialize your repo:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
+GOPRIVATE=bitbucket.org/pryoninc go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
 cd your-repo
 agentic-coding init
 ```
