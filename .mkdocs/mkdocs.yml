@@ -1,0 +1,176 @@
+site_name: Pryon Agentic Coding
+site_description: Bootstrap any repo for agentic coding. Community knowledge base for Pryon engineers.
+site_url: https://agentic-coding.pages.dev
+repo_url: https://bitbucket.org/pryoninc/agentic-coding
+repo_name: pryoninc/agentic-coding
+dev_addr: 127.0.0.1:8042
+
+theme:
+  name: material
+  favicon: docs/assets/favicon.png
+  logo: docs/assets/favicon.png
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to light mode
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to dark mode
+  features:
+    - search.suggest
+    - search.highlight
+    - navigation.sections
+    - navigation.expand
+    - navigation.tabs
+    - navigation.top
+    - content.code.copy
+    - content.code.annotate
+
+plugins:
+  - meta
+  - search
+  - tags:
+      enabled: true
+      tags_allowed:
+        - General
+        - TypeScript
+        - Python
+        - Go
+        - Terraform
+        - ML
+  - git-revision-date-localized:
+      enable_creation_date: true
+      type: date
+      exclude:
+        - .claude/*
+        - .beads/*
+        - .venv/*
+
+# docs_dir is the repo root (parent of this config file).
+# site_dir must resolve to a path OUTSIDE docs_dir (the repo root).
+# MkDocs refuses to build if site_dir is anywhere inside docs_dir.
+# /tmp works for local dev; CI can override with --site-dir when Cloudflare
+# deploy is re-enabled (see Phase 3 in dev-docs/plans/).
+docs_dir: ..
+site_dir: /tmp/pryon-agentic-coding-site
+use_directory_urls: false
+
+# Exclude AI artifacts and dev-only directories from the published site.
+# These paths are relative to docs_dir (the repo root).
+# dev-docs/ is committed but must never be published.
+# docs/brainstorms/ and docs/plans/ are listed as a safety net — they must not
+# exist, but if accidentally recreated, MkDocs will not publish them.
+exclude_docs: |
+  dev-docs/
+  docs/brainstorms/
+  docs/plans/
+  .venv/
+  .claude/
+  .beads/
+  README.md
+  CLAUDE.md
+  # CODE_OF_CONDUCT.md — kept in docs (linked from CONTRIBUTING.md)
+  PULL_REQUEST_TEMPLATE.md
+  compound-engineering.local.md
+  **/_template.md
+
+nav:
+  - Home: docs/index.md
+  - Philosophy: docs/philosophy.md
+  - Getting Started: docs/getting-started.md
+  - Documentation Matters: docs/why-documentation-matters.md
+  - FAQ: docs/faq.md
+  - CLI Reference: docs/cli-reference.md
+  - Browse by Tag: docs/tags.md
+  - Guides:
+    - First Contact Session: docs/first-contact-session.md
+    - For Engineering Managers: docs/for-engineering-managers.md
+    - Demo Day Guide: docs/demo-day-guide.md
+    - Cursor Migration: docs/cursor-migration.md
+    - Graduation Criteria: docs/graduation-criteria.md
+  - Anti-Patterns: docs/anti-patterns.md
+  - Security Posture: docs/security-posture.md
+  - Contributing:
+    - CONTRIBUTING.md
+    - CODE_OF_CONDUCT.md
+    - Templates:
+      - Bug Report: docs/contributing/templates/bug-report.md
+      - Promotion Proposal: docs/contributing/templates/promotion-proposal.md
+      - New Stack Request: docs/contributing/templates/new-stack-request.md
+  - Community:
+    - Tips:
+      - General:
+        - community/tips/general/index.md
+        - community/tips/general/claude-md-best-practices.md
+        - community/tips/general/correction-to-documentation-loop.md
+        - community/tips/general/cursor-to-claude-migration.md
+        - community/tips/general/documentation-as-directive.md
+        - community/tips/general/effective-gotcha-format.md
+        - community/tips/general/pre-commit-structural-checks.md
+        - community/tips/general/session-start-briefing-pattern.md
+        - community/tips/general/when-to-use-sync-docs.md
+      - TypeScript:
+        - community/tips/typescript/index.md
+        - community/tips/typescript/esm-jest-gotchas.md
+        - community/tips/typescript/pnpjs-type-mocking.md
+      - Python: community/tips/python/index.md
+      - Go: community/tips/go/index.md
+      - Terraform: community/tips/terraform/index.md
+    - Gotchas:
+      - General:
+        - community/gotchas/general/index.md
+        - community/gotchas/general/agent-context-window-management.md
+        - community/gotchas/general/background-agent-permission-failure.md
+        - community/gotchas/general/compound-engineering-docs-path-conflict.md
+        - community/gotchas/general/stale-documentation-compounds.md
+      - TypeScript: community/gotchas/typescript/index.md
+      - Python: community/gotchas/python/index.md
+    - Guides:
+      - community/guides/index.md
+      - community/guides/building-custom-slash-commands.md
+      - community/guides/getting-started-with-agentic-coding.md
+      - community/guides/jira-claude-code-workflow.md
+      - community/guides/monorepo-agentic-setup.md
+      - community/guides/writing-effective-claude-md.md
+    - Setups:
+      - community/setups/index.md
+      - community/setups/armando-fullstack-workflow.md
+    - Resources:
+      - community/resources/index.md
+      - community/resources/compound-engineering-philosophy.md
+      - community/resources/official-docs.md
+      - community/resources/recommended-plugins.md
+      - community/resources/research-and-evidence.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.tabbed:
+      alternate_style: true
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+  - def_list
+
+extra:
+  social:
+    - icon: fontawesome/brands/bitbucket
+      link: https://bitbucket.org/pryoninc/agentic-coding
+      name: pryoninc/agentic-coding on Bitbucket
