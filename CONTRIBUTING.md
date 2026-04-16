@@ -1,6 +1,6 @@
 # Contributing
 
-Contributions to `pryonai/agentic-coding` come in several forms. Most contributions are community content — tips, gotchas, guides, and resources. The fastest path is a tip, which takes about 5 minutes.
+Contributions to `pryoninc/agentic-coding` come in several forms. Most contributions are community content — tips, gotchas, guides, and resources. The fastest path is a tip, which takes about 5 minutes.
 
 ## Content contribution paths
 
@@ -15,9 +15,9 @@ A tip is a short, specific technique — one problem, one solution, one CLAUDE.m
    ```
 
 2. Fill in the frontmatter and write the tip. Required fields: `title`, `author`, `date`, `last_verified`, `tags`, `content_type: tip`, `maturity: draft`, `description`.
-3. Open a PR using the [tip PR template](.github/PULL_REQUEST_TEMPLATE/tip.md).
+3. Open a PR — use `PULL_REQUEST_TEMPLATE.md` (Bitbucket pre-fills this automatically).
 4. CI validates the frontmatter automatically. Fix any failures.
-5. One approval from a `@pryonai/trusted-committers` member merges it.
+5. One approval from a trusted committer merges it.
 
 ### Gotcha (10 minutes)
 
@@ -27,7 +27,7 @@ The gotcha format has three required sections: what went wrong, why it happened,
 
 ### Guide (30 minutes)
 
-A guide covers a longer workflow, integration, or decision process. It lives in `community/guides/`. Use the [guide PR template](.github/PULL_REQUEST_TEMPLATE/guide.md). Guides require two approvals.
+A guide covers a longer workflow, integration, or decision process. It lives in `community/guides/`. Guides require two trusted committer approvals.
 
 ### Resource
 
@@ -74,7 +74,7 @@ Content moves through maturity levels as it accumulates real-world validation:
 - **draft** — Initial contribution. Technically valid, not yet tested by others.
 - **reviewed** — One or more engineers confirmed it worked in their repo.
 - **proven** — Consistently useful across multiple teams and stacks.
-- **graduated** — Promoted to `pryonai/claude-shared` as an org-wide default.
+- **graduated** — Promoted to `pryoninc/claude-shared` as an org-wide default.
 - **archived** — No longer applicable (tool version changed, approach superseded).
 
 To promote content to a higher maturity level, open a PR that updates the `maturity` field and adds a note about what validated it.
@@ -88,7 +88,7 @@ Adding support for a new stack (e.g., Ruby, Rust, Java) requires changes to:
 3. `templates/<stack>/` — Add template files
 4. `community/tips/<stack>/` and `community/gotchas/<stack>/` — Add a `.meta.yml` file
 
-New stack templates require two approvals from `@pryonai/trusted-committers`.
+New stack templates require two approvals from trusted committers (configured as default reviewers in Bitbucket repository settings).
 
 ## CLI development
 
@@ -116,6 +116,26 @@ The CLI uses [Cobra](https://github.com/spf13/cobra) for command parsing and `em
 **Guides** should reflect something you actually did, not something you think would work. The most valuable guides document the parts that weren't obvious.
 
 **Resources** should explain why you're recommending the link, not just what it is. The annotation is the contribution.
+
+## Filing issues
+
+**Bug reports:** Open a Bitbucket issue in this repo. Copy the template from `docs/contributing/templates/bug-report.md` into the description.
+
+**Promotion proposals** (graduating community content to `pryoninc/claude-shared`): Open a Bitbucket issue and copy the template from `docs/contributing/templates/promotion-proposal.md`. Post the issue link in `#agentic-coding` on Slack to recruit a champion.
+
+**New stack requests** (adding CLI support for a new language/framework): Open a Bitbucket issue and copy the template from `docs/contributing/templates/new-stack-request.md`.
+
+## Review model
+
+This repo uses a two-speed review model:
+
+| Content type | Approvals required |
+|---|---|
+| Tips and gotchas | 1 trusted committer |
+| Guides and resources | 1 trusted committer |
+| CLI, templates, schemas | 2 trusted committers |
+
+Trusted committers are configured as default reviewers in Bitbucket repository settings. If you're contributing frequently and want to become a trusted committer, post in `#agentic-coding`.
 
 ## Code of Conduct
 

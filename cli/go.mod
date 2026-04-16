@@ -1,4 +1,4 @@
-module github.com/pryonai/agentic-coding/cli
+module bitbucket.org/pryoninc/agentic-coding/cli
 
 go 1.21
 

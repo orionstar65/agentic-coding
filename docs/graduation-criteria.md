@@ -1,6 +1,6 @@
 # Graduation Criteria
 
-Community content in this repo has a lifecycle. Content starts as `draft`, earns its way to `proven`, and can graduate to `pryonai/claude-shared` when it's been validated across multiple teams.
+Community content in this repo has a lifecycle. Content starts as `draft`, earns its way to `proven`, and can graduate to `pryoninc/claude-shared` when it's been validated across multiple teams.
 
 ---
 

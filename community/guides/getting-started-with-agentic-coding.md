@@ -25,7 +25,7 @@ This guide walks you through the first week — not the ideal first week, but a 
 **Install the CLI and initialize your repo:**
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
 cd your-repo
 agentic-coding init
 ```
@@ -118,7 +118,7 @@ If the answer to the last question is yes: that's a CLAUDE.md update.
 After your first week of real usage, consider the Pryon starter pack:
 
 ```bash
-claude marketplace add github:pryonai/claude-shared
+claude marketplace add github:pryoninc/claude-shared
 claude plugins install pryon-baseline
 ```
 

@@ -2,19 +2,21 @@
 # Pryon Agentic Coding CLI installer
 #
 # This repo is private. Tries two methods in order:
-#   1. go install  — requires Go ≥ 1.21 and git auth for github.com/pryonai
-#   2. gh release download — requires GitHub CLI, authenticated to pryonai org
+#   1. go install  — requires Go ≥ 1.21 and git auth for bitbucket.org/pryoninc
+#   2. curl download — fetches pre-built binary from Bitbucket Downloads
 #
 # Environment variables:
 #   AGENTIC_CODING_VERSION    — pin a specific version tag (default: latest)
 #   AGENTIC_CODING_INSTALL_DIR — override binary install directory
-#   GOPRIVATE                 — defaults to github.com/pryonai if unset
+#   GOPRIVATE                 — defaults to bitbucket.org/pryoninc if unset
 
 set -euo pipefail
 
-REPO="pryonai/agentic-coding"
+REPO_WORKSPACE="pryoninc"
+REPO_SLUG="agentic-coding"
 BINARY_NAME="agentic-coding"
-GO_MODULE="github.com/pryonai/agentic-coding/cli/cmd/agentic-coding"
+GO_MODULE="bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding"
+BB_API="https://api.bitbucket.org/2.0/repositories/${REPO_WORKSPACE}/${REPO_SLUG}"
 VERSION="${AGENTIC_CODING_VERSION:-latest}"
 
 # Resolve the install directory used by both methods.
@@ -67,9 +69,9 @@ install_via_go() {
 
   # Set GOBIN so the binary lands directly in the right place — not $GOPATH/bin.
   GOBIN="$install_dir" \
-  GOPRIVATE="${GOPRIVATE:-github.com/pryonai}" \
-  GONOSUMCHECK="${GONOSUMCHECK:-github.com/pryonai/*}" \
-  GONOSUMDB="${GONOSUMDB:-github.com/pryonai/*}" \
+  GOPRIVATE="${GOPRIVATE:-bitbucket.org/pryoninc}" \
+  GONOSUMCHECK="${GONOSUMCHECK:-bitbucket.org/pryoninc/*}" \
+  GONOSUMDB="${GONOSUMDB:-bitbucket.org/pryoninc/*}" \
     go install "${GO_MODULE}@${VERSION}"
 
   if [ ! -f "${install_dir}/${BINARY_NAME}" ]; then
@@ -81,9 +83,9 @@ install_via_go() {
   check_path "$install_dir"
 }
 
-# ── Method 2: gh release download ────────────────────────────────────────────
-install_via_gh() {
-  echo "→ Installing via gh release download..."
+# ── Method 2: curl from Bitbucket Downloads ──────────────────────────────────
+install_via_bb_downloads() {
+  echo "→ Installing via Bitbucket Downloads..."
 
   ARCH="$(uname -m)"
   case "$ARCH" in
@@ -99,17 +101,31 @@ install_via_gh() {
     *) echo "error: unsupported OS: $OS" >&2; return 1 ;;
   esac
 
-  PATTERN="${BINARY_NAME}_${OS}_${ARCH}.tar.gz"
+  # Resolve the version tag if "latest"
+  local tag="$VERSION"
+  if [ "$tag" = "latest" ]; then
+    tag="$(curl -fsSL "${BB_API}/refs/tags?sort=-name&pagelen=1" \
+      | grep -o '"name":"v[^"]*"' | head -1 | sed 's/"name":"//;s/"//')"
+    if [ -z "$tag" ]; then
+      echo "error: could not determine latest version from Bitbucket API" >&2
+      return 1
+    fi
+  fi
+
+  local archive="${BINARY_NAME}_${OS}_${ARCH}.tar.gz"
+  local download_url="${BB_API}/downloads/${archive}"
+  local TMP_DIR
   TMP_DIR="$(mktemp -d)"
   trap 'rm -rf "$TMP_DIR"' RETURN
 
-  if [ "$VERSION" = "latest" ]; then
-    gh release download --repo "$REPO" --pattern "$PATTERN" --dir "$TMP_DIR"
-  else
-    gh release download "$VERSION" --repo "$REPO" --pattern "$PATTERN" --dir "$TMP_DIR"
+  echo "  Downloading ${archive} (${tag})..."
+  if ! curl -fsSL -o "${TMP_DIR}/${archive}" "${download_url}"; then
+    echo "error: download failed from ${download_url}" >&2
+    echo "  You may need Bitbucket authentication. Set BITBUCKET_TOKEN or use 'go install' instead." >&2
+    return 1
   fi
 
-  tar -xzf "${TMP_DIR}/${PATTERN}" -C "$TMP_DIR"
+  tar -xzf "${TMP_DIR}/${archive}" -C "$TMP_DIR"
 
   local install_dir
   install_dir="$(resolve_install_dir)"
@@ -123,28 +139,12 @@ install_via_gh() {
 # ── Try methods in order ──────────────────────────────────────────────────────
 if command -v go &>/dev/null; then
   if ! install_via_go; then
-    echo "go install failed, falling back to gh..." >&2
-    if command -v gh &>/dev/null; then
-      install_via_gh
-    else
-      echo ""
-      echo "error: go install failed and 'gh' is not installed." >&2
-      echo "Install GitHub CLI (https://cli.github.com/) and re-run." >&2
-      exit 1
-    fi
+    echo "go install failed, falling back to Bitbucket Downloads..." >&2
+    install_via_bb_downloads
   fi
-elif command -v gh &>/dev/null; then
-  install_via_gh
 else
-  echo ""
-  echo "error: neither 'go' nor 'gh' is installed." >&2
-  echo ""
-  echo "Install one of:"
-  echo "  Go (recommended):  https://go.dev/dl/"
-  echo "  GitHub CLI:        https://cli.github.com/"
-  echo ""
-  echo "Then re-run this script."
-  exit 1
+  echo "→ Go not found, trying Bitbucket Downloads..."
+  install_via_bb_downloads
 fi
 
 echo ""
@@ -152,4 +152,4 @@ echo "Get started:"
 echo "  cd your-repo"
 echo "  agentic-coding init"
 echo ""
-echo "Docs: https://github.com/${REPO}"
+echo "Docs: https://bitbucket.org/${REPO_WORKSPACE}/${REPO_SLUG}"

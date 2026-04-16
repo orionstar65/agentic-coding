@@ -12,7 +12,7 @@ description: "Annotated plugin list with when-to-use guidance, token cost notes,
 
 # Recommended Plugins for Pryon Engineers
 
-Plugin recommendations organized by tier. For installation instructions and the full vetted marketplace, see **pryonai/claude-shared**.
+Plugin recommendations organized by tier. For installation instructions and the full vetted marketplace, see **pryoninc/claude-shared**.
 
 ## Tier 1: Recommended for most sessions
 

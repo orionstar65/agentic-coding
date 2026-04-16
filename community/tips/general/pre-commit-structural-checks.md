@@ -29,7 +29,7 @@ Claude rarely breaks file structure by accident. When it does, a structural chec
 ```bash
 # Ensure all internal packages use the correct module path
 if git diff --cached --name-only | grep -q '\.go$'; then
-    if git diff --cached | grep '^+.*import' | grep -v 'github.com/pryonai/'; then
+    if git diff --cached | grep '^+.*import' | grep -v 'bitbucket.org/pryoninc/'; then
         echo "Warning: imports may be using incorrect module path"
     fi
 fi

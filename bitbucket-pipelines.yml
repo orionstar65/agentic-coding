@@ -1,0 +1,258 @@
+image: atlassian/default-image:4
+
+definitions:
+  caches:
+    pip: ~/.cache/pip
+    go-build: ~/.cache/go-build
+    go-mod: /go/pkg/mod
+
+  steps:
+    - step: &validate-frontmatter
+        name: Validate community content frontmatter
+        image: python:3.11-slim
+        caches:
+          - pip
+        script:
+          - pip install --quiet pyyaml
+          - python scripts/validate-frontmatter.py 'community/**/*.md'
+
+    - step: &validate-content
+        name: Validate content structure
+        image: python:3.11-slim
+        caches:
+          - pip
+        script:
+          - pip install --quiet pyyaml
+          - python scripts/validate-content.py 'community/**/*.md'
+
+    - step: &lint-markdown
+        name: Lint markdown
+        image: node:20-slim
+        script:
+          - npm install --quiet --global markdownlint-cli2
+          - markdownlint-cli2 "*.md" "docs/**/*.md" "community/**/*.md"
+
+    - step: &check-links
+        name: Check internal links
+        script:
+          - bash scripts/check-links.sh --local-only
+
+    - step: &validate-schemas
+        name: Validate JSON schemas
+        image: python:3.11-slim
+        script:
+          - python -c "import json; json.load(open('schemas/content-schema.json'))"
+          - python -c "import json; json.load(open('schemas/.agentic-coding-manifest.json'))"
+
+    - step: &build-cli
+        name: Build and test Go CLI
+        image: golang:1.21
+        caches:
+          - go-build
+          - go-mod
+        script:
+          - cd cli
+          - go build ./...
+          - go test ./...
+          - go vet ./...
+
+    - step: &build-docs
+        name: Build MkDocs site
+        image: python:3.11-slim
+        caches:
+          - pip
+        script:
+          - pip install --quiet -r requirements.txt
+          - mkdocs build --strict -f .mkdocs/mkdocs.yml
+        artifacts:
+          - site/**
+
+pipelines:
+  # ── Pull requests: full CI gate ───────────────────────────────────────────
+  pull-requests:
+    '**':
+      - parallel:
+          - step: *validate-frontmatter
+          - step: *validate-content
+          - step: *lint-markdown
+          - step: *check-links
+          - step: *validate-schemas
+          - step: *build-cli
+
+  # ── Pushes to main: CI + docs deploy ──────────────────────────────────────
+  branches:
+    main:
+      - parallel:
+          - step: *validate-frontmatter
+          - step: *validate-content
+          - step: *lint-markdown
+          - step: *check-links
+          - step: *validate-schemas
+          - step: *build-cli
+      # DISABLED: Cloudflare Pages requires Cloudflare Access (Zero Trust) to
+      # restrict a deployed site to internal users only. Access integrates with
+      # SSO providers (Okta, Azure AD, Google Workspace) and is free up to 50
+      # users, but adds an auth layer and configuration overhead that isn't
+      # justified yet.
+      #
+      # Current decision: use Bitbucket directly for reading docs. The repo is
+      # already access-controlled by Bitbucket permissions, and markdown renders
+      # natively in the Bitbucket web UI.
+      #
+      # Re-enable this step if/when the MkDocs navigation, tag browsing, and
+      # search become valuable enough to warrant setting up Cloudflare Access.
+      # At that point, also configure Cloudflare Access in front of the Pages
+      # site before making it live.
+      #
+      # - step:
+      #     name: Deploy docs to Cloudflare Pages
+      #     image: python:3.11-slim
+      #     caches:
+      #       - pip
+      #     script:
+      #       - pip install --quiet -r requirements.txt
+      #       - mkdocs build --strict -f .mkdocs/mkdocs.yml
+      #     # Cloudflare Pages setup (one-time, in Cloudflare dashboard):
+      #     #   1. Create Pages project, connect to Bitbucket repo
+      #     #   2. Build command: pip install -r requirements.txt && mkdocs build -f .mkdocs/mkdocs.yml
+      #     #   3. Output directory: site / Branch: main
+      #     #   4. Add Cloudflare Access policy (Zero Trust) restricting to
+      #     #      company email domain or SSO provider before going live
+
+  # ── Tag pushes: binary release ────────────────────────────────────────────
+  tags:
+    'v*':
+      - step:
+          name: Build and publish release binaries
+          image: goreleaser/goreleaser:latest
+          caches:
+            - go-build
+            - go-mod
+          script:
+            # Build cross-platform binaries without publishing to GitHub Releases.
+            # The release.skip=true flag in .goreleaser.yml handles this.
+            - cd cli
+            - goreleaser build --clean
+          artifacts:
+            - cli/dist/**
+      - step:
+          name: Upload binaries to Bitbucket Downloads
+          image: alpine/curl:latest
+          script:
+            - |
+              for f in cli/dist/*.tar.gz cli/dist/*.zip cli/dist/checksums.txt; do
+                [ -f "$f" ] || continue
+                echo "Uploading: $f"
+                curl -fsSL -X POST \
+                  -u "${BITBUCKET_USER}:${BITBUCKET_TOKEN}" \
+                  "https://api.bitbucket.org/2.0/repositories/pryoninc/agentic-coding/downloads" \
+                  -F "files=@${f}"
+              done
+          # Required repository variables (set in Bitbucket repo Settings → Repository variables):
+          #   BITBUCKET_USER  — service account or your username
+          #   BITBUCKET_TOKEN — app password with repository:write scope
+
+  # ── Scheduled: weekly freshness check ────────────────────────────────────
+  custom:
+    freshness-check:
+      - step:
+          name: Flag stale community content (>90 days)
+          image: python:3.11-slim
+          caches:
+            - pip
+          script:
+            - pip install --quiet pyyaml
+            - |
+              python3 - <<'EOF'
+              import yaml, os, glob, sys, json
+              from datetime import datetime, timedelta
+
+              stale = []
+              cutoff = datetime.now() - timedelta(days=90)
+
+              for path in glob.glob('community/**/*.md', recursive=True):
+                  try:
+                      with open(path) as f:
+                          content = f.read()
+                  except OSError:
+                      continue
+
+                  parts = content.split('---', 2)
+                  if len(parts) < 3:
+                      continue
+
+                  try:
+                      fm = yaml.safe_load(parts[1])
+                  except yaml.YAMLError:
+                      continue
+
+                  if not fm or 'last_verified' not in fm:
+                      continue
+
+                  try:
+                      lv = datetime.fromisoformat(str(fm['last_verified']))
+                      if lv < cutoff:
+                          stale.append(f"- {path} (last verified: {fm['last_verified']})")
+                  except ValueError:
+                      continue
+
+              if not stale:
+                  print("No stale content found.")
+                  sys.exit(0)
+
+              print(f"Found {len(stale)} stale item(s):")
+              print('\n'.join(stale))
+
+              # Create Bitbucket issue via REST API
+              # Requires: BITBUCKET_USER, BITBUCKET_TOKEN repository variables
+              # Requires: Issues enabled on this Bitbucket repo
+              import urllib.request, urllib.error
+
+              stale_list = '\n'.join(stale)
+              today = datetime.now().strftime('%Y-%m-%d')
+              payload = json.dumps({
+                  "title": f"Weekly: Community content needs freshness review ({today})",
+                  "content": {
+                      "raw": (
+                          f"The following community files have not been verified in 90+ days "
+                          f"and may need updating:\n\n{stale_list}\n\n"
+                          f"To resolve: verify the content is still accurate, update "
+                          f"`last_verified` in the frontmatter, and close this issue."
+                      )
+                  },
+                  "kind": "task",
+                  "priority": "minor"
+              }).encode()
+
+              bb_user = os.environ.get('BITBUCKET_USER', '')
+              bb_token = os.environ.get('BITBUCKET_TOKEN', '')
+
+              if not bb_user or not bb_token:
+                  print("WARNING: BITBUCKET_USER or BITBUCKET_TOKEN not set — skipping issue creation.")
+                  sys.exit(0)
+
+              import base64
+              auth = base64.b64encode(f"{bb_user}:{bb_token}".encode()).decode()
+
+              req = urllib.request.Request(
+                  "https://api.bitbucket.org/2.0/repositories/pryoninc/agentic-coding/issues",
+                  data=payload,
+                  headers={
+                      "Authorization": f"Basic {auth}",
+                      "Content-Type": "application/json"
+                  },
+                  method="POST"
+              )
+              try:
+                  with urllib.request.urlopen(req) as resp:
+                      print(f"Issue created: {resp.status}")
+              except urllib.error.HTTPError as e:
+                  print(f"Failed to create issue: {e.code} {e.read().decode()}", file=sys.stderr)
+                  # Don't fail the pipeline if issue creation fails
+              EOF
+          # Schedule this pipeline weekly from Bitbucket repo Settings → Schedules:
+          #   Branch: main
+          #   Cron expression: 0 9 * * 1  (Monday 9am UTC)
+          # Required repository variables:
+          #   BITBUCKET_USER  — username with Issues write permission
+          #   BITBUCKET_TOKEN — app password with issues:write scope

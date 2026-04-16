@@ -45,9 +45,9 @@ changelog:
       - Merge branch
 
 release:
-  github:
-    owner: pryonai
-    name: agentic-coding
+  # GitHub Releases disabled — distributing via Bitbucket Downloads (see Phase 4).
+  # GoReleaser is used for cross-platform builds only; upload step is in bitbucket-pipelines.yml.
+  skip: true
 
 # brews: disabled until Homebrew tap distribution is set up
 # See dev-docs/brainstorms/2026-04-08-cli-distribution-brainstorm.md

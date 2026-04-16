@@ -17,7 +17,7 @@ claude auth login
 
 ```bash
 # Install the CLI
-curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
 
 # Run in your repo
 cd your-repo
@@ -120,7 +120,7 @@ If you're a solutions engineer, data analyst, DevOps practitioner, or someone wh
 The same bootstrap process applies:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
 agentic-coding init
 ```
 

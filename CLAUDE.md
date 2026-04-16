@@ -40,7 +40,7 @@ When using Compound Engineering commands (`/ce:brainstorm`, `/ce:plan`, `/ce:wor
 
 ## Documentation site
 
-MkDocs Material with `docs_dir: .` (whole repo is docs source; nav is explicit in `mkdocs.yml`). Community contributions require frontmatter: `title`, `author`, `date`, `content_type`, `maturity`, `tags`. Use the template at `community/*/` subdirectories for the correct format.
+MkDocs Material with config at `.mkdocs/mkdocs.yml` and `docs_dir: ..` (repo root is docs source; nav is explicit in the config). Run locally with `./serve-docs.sh` (installs deps on first run, serves at http://127.0.0.1:8042, opens browser automatically). Community contributions require frontmatter: `title`, `author`, `date`, `content_type`, `maturity`, `tags`. Use the template at `community/*/` subdirectories for the correct format.
 
 The CI validation script (`scripts/validate-frontmatter.py`) runs on every PR and will fail if frontmatter is missing or any field uses a value outside the allowed vocabulary:
 
@@ -92,9 +92,9 @@ These decisions are settled. Do not change them without opening a discussion:
 
 ## Scope: this repo vs. claude-shared
 
-**This repo** (`pryonai/agentic-coding`): the low-friction on-ramp and community knowledge base. Content must be earned from real experience on real codebases.
+**This repo** (`pryoninc/agentic-coding`): the low-friction on-ramp and community knowledge base. Content must be earned from real experience on real codebases.
 
-**`pryonai/claude-shared`**: the structured plugin marketplace — packaged plugins, integrations, configurations. Content graduates from here to claude-shared when proven across 3+ repos.
+**`pryoninc/claude-shared`**: the structured plugin marketplace — packaged plugins, integrations, configurations. Content graduates from here to claude-shared when proven across 3+ repos.
 
 **What does NOT belong here:**
 

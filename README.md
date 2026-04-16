@@ -1,13 +1,13 @@
-# pryonai/agentic-coding
+# pryoninc/agentic-coding
 
 Agentic coding is the practice of directing AI agents to implement software while you focus on architecture, specification, and review. This repository is Pryon's onboarding hub, bootstrap CLI, template library, and community knowledge base for making that practice work in production — not just in demos. It contains opinionated tooling, hard-won gotchas, and the documentation conventions that determine whether AI assistance compresses your cycle time or creates a new category of technical debt.
 
 ## Install
 
-Requires Go ≥ 1.21 and git access to the pryonai org.
+Requires Go ≥ 1.21 and git access to the pryoninc Bitbucket workspace.
 
 ```bash
-GOPRIVATE=github.com/pryonai go install github.com/pryonai/agentic-coding/cli/cmd/agentic-coding@latest
+GOPRIVATE=bitbucket.org/pryoninc go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
 ```
 
 If you get `command not found` after installing, add Go's bin directory to your PATH (one-time setup):
@@ -15,6 +15,8 @@ If you get `command not found` after installing, add Go's bin directory to your 
 ```bash
 echo 'export PATH=$PATH:$(go env GOPATH)/bin' >> ~/.zshrc && source ~/.zshrc
 ```
+
+If you need SSH access to the Bitbucket workspace set up, contact `#agentic-coding` on Slack.
 
 Then run it in any repo:
 
@@ -29,7 +31,7 @@ agentic-coding init
 
 Where you go next depends on where you are now:
 
-- **New to Claude Code** — Read [docs/getting-started.md](docs/getting-started.md#new-to-claude-code) for installation, your first session, and the mental model shift that makes this work.
+- **New to Claude Code** — Read [docs/getting-started.md](docs/getting-started.md#im-new-to-claude-code) for installation, your first session, and the mental model shift that makes this work.
 - **Coming from Cursor** — Read [docs/cursor-migration.md](docs/cursor-migration.md) for what transfers and what you'll need to relearn.
 - **Already using Claude Code** — Run `agentic-coding init` in your repo and read [docs/philosophy.md](docs/philosophy.md) to understand the system you're building.
 - **Engineering manager** — Read [docs/for-engineering-managers.md](docs/for-engineering-managers.md) for how to create space for adoption without mandating it.
@@ -53,9 +55,9 @@ scripts/        CI validation scripts
 
 The `community/` directory is where Pryon engineers share what works and what doesn't. Content is organized by type and maturity level (draft → reviewed → proven → graduated).
 
-Browse by stack: [TypeScript](community/tips/typescript/) · [Python](community/tips/python/) · [Go](community/tips/go/) · [Terraform](community/tips/terraform/)
+Browse by stack: [TypeScript](community/tips/typescript/index.md) · [Python](community/tips/python/index.md) · [Go](community/tips/go/index.md) · [Terraform](community/tips/terraform/index.md)
 
-Browse by type: [Tips](community/tips/) · [Gotchas](community/gotchas/) · [Guides](community/guides/) · [Resources](community/resources/)
+Browse by type: [Tips](community/tips/general/index.md) · [Gotchas](community/gotchas/general/index.md) · [Guides](community/guides/index.md) · [Resources](community/resources/index.md)
 
 To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md). A tip takes about 5 minutes.
 
@@ -70,7 +72,7 @@ See [docs/cli-reference.md](docs/cli-reference.md) for flags and options.
 
 ## Related
 
-- **pryonai/claude-shared** — The vetted plugin marketplace, org-wide CLAUDE.md baseline, and shared MCP configuration for Pryon engineers. Start here for plugin installation.
+- **pryoninc/claude-shared** — The vetted plugin marketplace, org-wide CLAUDE.md baseline, and shared MCP configuration for Pryon engineers. Start here for plugin installation.
 
 ---
 
