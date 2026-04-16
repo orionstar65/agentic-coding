@@ -9,7 +9,7 @@ Make any repository AI-ready with one command. Share what you learn.
 ## Quick start
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/pryonai/agentic-coding/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/pryoninc/agentic-coding/main/install.sh | bash
 cd your-repo
 agentic-coding init
 ```
@@ -44,18 +44,18 @@ Two things in one repository:
 
 - [Demo Day Guide](demo-day-guide.md) — Weekly knowledge-sharing format that works
 - [Anti-Patterns](anti-patterns.md) — Common mistakes and how to avoid them
-- [Graduation Criteria](graduation-criteria.md) — How community content reaches pryonai/claude-shared
+- [Graduation Criteria](graduation-criteria.md) — How community content reaches pryoninc/claude-shared
 - [Tags](tags.md) — Browse all content by stack or topic
 
 ## Community content
 
 Browse what other engineers have learned:
 
-- [**Tips**](../community/tips/) — Quick, actionable advice on using Claude Code effectively
-- [**Gotchas**](../community/gotchas/) — Real mistakes, documented so they don't recur
-- [**Guides**](../community/guides/) — Step-by-step walkthroughs for specific workflows
-- [**Setups**](../community/setups/) — How engineers have configured their personal workflows
-- [**Resources**](../community/resources/) — Curated links, research, and plugin recommendations
+- [**Tips**](../community/tips/general/index.md) — Quick, actionable advice on using Claude Code effectively
+- [**Gotchas**](../community/gotchas/general/index.md) — Real mistakes, documented so they don't recur
+- [**Guides**](../community/guides/index.md) — Step-by-step walkthroughs for specific workflows
+- [**Setups**](../community/setups/index.md) — How engineers have configured their personal workflows
+- [**Resources**](../community/resources/index.md) — Curated links, research, and plugin recommendations
 
 Browse by tag: [Tags](tags.md)
 
@@ -67,11 +67,11 @@ See [CONTRIBUTING.md](../CONTRIBUTING.md) for the full guide.
 
 ## The plugin marketplace
 
-This repo is the low-friction on-ramp. For structured plugins, shared CLAUDE.md conventions, and validated tools, see **pryonai/claude-shared**.
+This repo is the low-friction on-ramp. For structured plugins, shared CLAUDE.md conventions, and validated tools, see **pryoninc/claude-shared**.
 
 Ready for plugins? Run:
 
 ```bash
-claude marketplace add github:pryonai/claude-shared
+claude marketplace add github:pryoninc/claude-shared
 claude plugins install pryon-baseline
 ```

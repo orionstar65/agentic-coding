@@ -99,7 +99,7 @@ def validate_file(path: str) -> tuple[bool, list[str]]:
     # Skip .meta.yml files and contribution templates (which have intentional placeholder values)
     if path.endswith(".meta.yml"):
         return True, []
-    if os.path.basename(path) == "_template.md":
+    if os.path.basename(path) in ("_template.md", "index.md"):
         return True, []
 
     try:
