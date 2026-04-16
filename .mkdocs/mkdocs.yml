@@ -128,6 +128,9 @@ nav:
         - community/gotchas/general/agent-context-window-management.md
         - community/gotchas/general/background-agent-permission-failure.md
         - community/gotchas/general/compound-engineering-docs-path-conflict.md
+        - community/gotchas/general/markdownlint-blank-lines-around-lists.md
+        - community/gotchas/general/markdownlint-bare-urls.md
+        - community/gotchas/general/stale-content-across-multiple-files.md
         - community/gotchas/general/stale-documentation-compounds.md
       - TypeScript: community/gotchas/typescript/index.md
       - Python: community/gotchas/python/index.md
