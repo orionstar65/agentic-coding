@@ -20,7 +20,7 @@ Plugin recommendations organized by tier. For installation instructions and the 
 What: Pryon org defaults — standard hooks, commit conventions, security checks, CLAUDE.md conventions.
 When to use: Always. This is the baseline.
 Token cost: Minimal (~1K).
-Install: `claude plugins install pryon-baseline` (after adding claude-shared marketplace)
+Install: `claude plugin install pryon-baseline` (after adding claude-shared marketplace)
 
 **Superpowers** (~29K stars)
 What: Structured development methodology — brainstorm → plan → execute → review → TDD enforcement.

@@ -344,7 +344,7 @@ func promptStarterPack() {
 
 	fmt.Println()
 	fmt.Println("Run:")
-	fmt.Println("  claude marketplace add bitbucket:pryoninc/claude-shared")
-	fmt.Println("  claude plugins install pryon-baseline")
+	fmt.Println("  claude plugin marketplace add git@bitbucket.org:pryoninc/claude-shared.git")
+	fmt.Println("  claude plugin install pryon-baseline")
 }
 

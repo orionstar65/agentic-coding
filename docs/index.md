@@ -72,6 +72,6 @@ This repo is the low-friction on-ramp. For structured plugins, shared CLAUDE.md 
 Ready for plugins? Run:
 
 ```bash
-claude marketplace add github:pryoninc/claude-shared
-claude plugins install pryon-baseline
+claude plugin marketplace add git@bitbucket.org:pryoninc/claude-shared.git
+claude plugin install pryon-baseline
 ```

@@ -118,8 +118,8 @@ If the answer to the last question is yes: that's a CLAUDE.md update.
 After your first week of real usage, consider the Pryon starter pack:
 
 ```bash
-claude marketplace add github:pryoninc/claude-shared
-claude plugins install pryon-baseline
+claude plugin marketplace add git@bitbucket.org:pryoninc/claude-shared.git
+claude plugin install pryon-baseline
 ```
 
 Wait until you have a week of experience first. Installing plugins before you know what you need adds cognitive overhead without corresponding value.
