@@ -144,3 +144,33 @@ You don't need to write a perfect CLAUDE.md from day one. Start with two sentenc
 **Use `/onboard` to get oriented in any repo.** If you're working in a codebase you didn't set up, run `/onboard` in Claude Code. It reads CLAUDE.md, the gotcha list, and the directory structure, then synthesizes a summary of what the project does and what matters. You don't need to read code to get oriented.
 
 The gotcha loop applies here too. When a script fails because Claude didn't know about a constraint (the CSV has a weird encoding, the API rate-limits on certain endpoints), document that constraint. Your CLAUDE.md grows into a specification of your environment, not just your code.
+
+---
+
+## Keeping your setup current
+
+The CLI ships bug fixes and template improvements over time. Three steps to pick them up:
+
+**1. Update the CLI binary.**
+
+```bash
+GOPRIVATE=bitbucket.org/pryoninc go install bitbucket.org/pryoninc/agentic-coding/cli/cmd/agentic-coding@latest
+```
+
+**2. Update the managed files in your repo.**
+
+```bash
+agentic-coding upgrade
+```
+
+This rewrites only the sections of `install-hooks.sh` and `first-run.sh` between the `# BEGIN AGENTIC-CODING MANAGED` / `# END AGENTIC-CODING MANAGED` markers. Your CLAUDE.md and AI_GUIDELINES.md are never touched.
+
+**3. Re-run the hook installer.**
+
+```bash
+./install-hooks.sh
+```
+
+This is required because `install-hooks.sh` writes `.claude/settings.json` — the file that actually wires the SessionStart hook. Upgrading the script alone does nothing until you run it again. The `upgrade` command reminds you of this, but it's easy to miss.
+
+If your session-start briefing (`first-run.sh`) was silently not firing, this is the fix. The most common cause is a stale `settings.json` pointing to the wrong path.
